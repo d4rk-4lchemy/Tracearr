@@ -1,5 +1,21 @@
 # Tracearr Fork Information
 
+## November 28, 2026 — Dispatcharr preview metadata requests
+
+Dispatcharr direct stream previews can report a stream hash or a profile-scoped
+worker ID in `channel_id`. Both are session identifiers. The shared client
+filters inputs to `by-uuids` and `current-programs` to channel UUIDs before
+sending either request. This covers REST polling and WebSocket enrichment.
+Mixed snapshots retain the preview session and get metadata for real
+channels. Snapshots containing only preview IDs skip both metadata requests.
+
+The mixed and preview-only regressions reproduce before the fix and pass
+after it. Prettier, full typecheck, lint, server unit (2,863) and services
+(5,084) pass with Node 26.13.1 and pnpm 12.20.0. Jobs run sequentially
+with two Vitest workers and Turbo concurrency one. Lint retains the same
+214 diagnostics and zero errors. Logs use `.tmp/issue24-*.log`.
+Docker and live-provider smoke are unverified for this change.
+
 ## November 28, 2026 — Tracearr 3.3.0 upstream merge
 
 Upstream `main` at `68e715680` brings 53 commits after `70e342584`.

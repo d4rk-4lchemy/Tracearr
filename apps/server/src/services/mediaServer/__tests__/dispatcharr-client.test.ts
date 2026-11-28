@@ -1,6 +1,10 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { DispatcharrClient } from '../dispatcharr/client.js';
 
+const CHANNEL_UUID = '83bc83e0-4758-471a-ab01-8802d75831cf';
+const OTHER_CHANNEL_UUID = 'd49f5f2c-8f78-4bc1-839c-f8e92a6d2185';
+const PREVIEW_HASH = 'adfd1898ebf6'.padEnd(64, '0');
+
 function jsonResponse(data: unknown, init?: ResponseInit): Response {
   return new Response(JSON.stringify(data), {
     status: 200,
@@ -23,7 +27,7 @@ afterEach(() => {
 });
 
 describe('DispatcharrClient', () => {
-  it('fetches users, expands channel details, resolves logos+epg, and filters anonymous sessions', async () => {
+  it('fetches users, expands channel details, enriches channels alongside a direct stream and filters anonymous sessions', async () => {
     const fetchMock = vi.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
       const url = String(input);
       const headers = init?.headers as Record<string, string> | undefined;
@@ -38,8 +42,9 @@ describe('DispatcharrClient', () => {
       if (url.endsWith('/proxy/ts/status')) {
         return jsonResponse({
           channels: [
-            { channel_id: 'channel-1', channel_name: 'News 24', client_count: 2 },
-            { channel_id: 'channel-2', client_count: 1 },
+            { channel_id: CHANNEL_UUID, channel_name: 'News 24', client_count: 2 },
+            { channel_id: OTHER_CHANNEL_UUID, client_count: 1 },
+            { channel_id: PREVIEW_HASH, client_count: 1 },
           ],
         });
       }
@@ -64,9 +69,9 @@ describe('DispatcharrClient', () => {
           ],
         });
       }
-      if (url.endsWith('/proxy/ts/status/channel-1')) {
+      if (url.endsWith(`/proxy/ts/status/${CHANNEL_UUID}`)) {
         return jsonResponse({
-          channel_id: 'channel-1',
+          channel_id: CHANNEL_UUID,
           stream_name: 'Stream Name Should Not Win',
           clients: [
             { client_id: 'client-1', user_id: '7', ip_address: '198.51.100.10' },
@@ -74,26 +79,35 @@ describe('DispatcharrClient', () => {
           ],
         });
       }
-      if (url.endsWith('/proxy/ts/status/channel-2')) {
+      if (url.endsWith(`/proxy/ts/status/${OTHER_CHANNEL_UUID}`)) {
         return jsonResponse({
-          channel_id: 'channel-2',
+          channel_id: OTHER_CHANNEL_UUID,
           channel_name: 'Channel Two',
           clients: [{ client_id: 'anonymous-zero', user_id: '0' }],
         });
       }
+      if (url.endsWith(`/proxy/ts/status/${PREVIEW_HASH}`)) {
+        return jsonResponse({
+          channel_id: PREVIEW_HASH,
+          stream_name: 'Direct Preview',
+          clients: [{ client_id: 'preview-client', user_id: '7' }],
+        });
+      }
       if (url.endsWith('/api/channels/channels/by-uuids/')) {
         expect(init?.method).toBe('POST');
-        expect(init?.body).toBe(JSON.stringify({ uuids: ['channel-1', 'channel-2'] }));
-        return jsonResponse([{ uuid: 'channel-1', logo_id: 'logo-123' }]);
+        expect(init?.body).toBe(JSON.stringify({ uuids: [CHANNEL_UUID, OTHER_CHANNEL_UUID] }));
+        return jsonResponse([{ uuid: CHANNEL_UUID, logo_id: 'logo-123' }]);
       }
       if (url.endsWith('/api/epg/current-programs/')) {
         expect(init?.method).toBe('POST');
         const headers = init?.headers as Record<string, string> | undefined;
         expect(headers?.['Content-Type']).toBe('application/json');
-        expect(init?.body).toBe(JSON.stringify({ channel_uuids: ['channel-1', 'channel-2'] }));
+        expect(init?.body).toBe(
+          JSON.stringify({ channel_uuids: [CHANNEL_UUID, OTHER_CHANNEL_UUID] })
+        );
         return jsonResponse([
-          { channel_uuid: 'channel-1', title: 'Morning News' },
-          { channel_uuid: 'channel-2', title: 'Sports Live' },
+          { channel_uuid: CHANNEL_UUID, title: 'Morning News' },
+          { channel_uuid: OTHER_CHANNEL_UUID, title: 'Sports Live' },
         ]);
       }
 
@@ -103,9 +117,9 @@ describe('DispatcharrClient', () => {
     const client = new DispatcharrClient({ url: 'http://dispatcharr.local/', token: 'api-key' });
     const sessions = await client.getSessions();
 
-    expect(fetchMock).toHaveBeenCalledTimes(8);
-    expect(sessions).toHaveLength(2);
-    expect(sessions[0]?.sessionKey).toBe('channel-1:client-1');
+    expect(fetchMock).toHaveBeenCalledTimes(9);
+    expect(sessions).toHaveLength(3);
+    expect(sessions[0]?.sessionKey).toBe(`${CHANNEL_UUID}:client-1`);
     expect(sessions[0]?.user.username).toBe('Valid User');
     expect(sessions[0]?.media.title).toBe('Morning News');
     expect(sessions[0]?.live?.channelTitle).toBe('News 24');
@@ -113,10 +127,25 @@ describe('DispatcharrClient', () => {
       'http://dispatcharr.local/api/channels/logos/logo-123/cache/'
     );
     expect(sessions[1]).toMatchObject({
+      sessionKey: `${PREVIEW_HASH}:preview-client`,
+      mediaId: PREVIEW_HASH,
+    });
+    expect(sessions[1]?.live?.channelThumb).toBeFalsy();
+    expect(sessions[2]).toMatchObject({
       sessionKey: 'vod_1',
       mediaId: 'movie-1',
       media: { type: 'movie', title: 'VOD Movie', year: 2022 },
     });
+  });
+
+  it('skips logo and EPG requests when there are no channel UUIDs', async () => {
+    const fetchMock = vi.spyOn(globalThis, 'fetch').mockResolvedValue(jsonResponse([]));
+    const client = new DispatcharrClient({ url: 'http://dispatcharr.local/', token: 'api-key' });
+
+    const previewIds = [PREVIEW_HASH, `${PREVIEW_HASH}.p1`];
+    await expect(client.getLogoPathByChannelId(previewIds)).resolves.toEqual(new Map());
+    await expect(client.getCurrentProgramByChannelId(previewIds)).resolves.toEqual(new Map());
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 
   it('includes anonymous sessions and users when ignoreAnonymousStreams is disabled', async () => {
@@ -133,7 +162,7 @@ describe('DispatcharrClient', () => {
       }
       if (url.endsWith('/proxy/ts/status')) {
         return jsonResponse({
-          channels: [{ channel_id: 'channel-1', channel_name: 'News 24', client_count: 3 }],
+          channels: [{ channel_id: CHANNEL_UUID, channel_name: 'News 24', client_count: 3 }],
         });
       }
       if (url.endsWith('/proxy/vod/stats/')) {
@@ -149,9 +178,9 @@ describe('DispatcharrClient', () => {
           ],
         });
       }
-      if (url.endsWith('/proxy/ts/status/channel-1')) {
+      if (url.endsWith(`/proxy/ts/status/${CHANNEL_UUID}`)) {
         return jsonResponse({
-          channel_id: 'channel-1',
+          channel_id: CHANNEL_UUID,
           clients: [
             { client_id: 'client-1', user_id: '7', ip_address: '198.51.100.10' },
             { client_id: 'anon-client', user_id: '8', ip_address: '198.51.100.11' },
@@ -160,10 +189,10 @@ describe('DispatcharrClient', () => {
         });
       }
       if (url.endsWith('/api/channels/channels/by-uuids/')) {
-        return jsonResponse([{ uuid: 'channel-1', logo_id: 'logo-123' }]);
+        return jsonResponse([{ uuid: CHANNEL_UUID, logo_id: 'logo-123' }]);
       }
       if (url.endsWith('/api/epg/current-programs/')) {
-        return jsonResponse([{ channel_uuid: 'channel-1', title: 'Morning News' }]);
+        return jsonResponse([{ channel_uuid: CHANNEL_UUID, title: 'Morning News' }]);
       }
 
       return jsonResponse({ error: 'not found' }, { status: 404 });
@@ -199,15 +228,15 @@ describe('DispatcharrClient', () => {
       }
       if (url.endsWith('/proxy/ts/status')) {
         return jsonResponse({
-          channels: [{ channel_id: 'channel-1', channel_name: 'News 24', client_count: 1 }],
+          channels: [{ channel_id: CHANNEL_UUID, channel_name: 'News 24', client_count: 1 }],
         });
       }
       if (url.endsWith('/proxy/vod/stats/')) {
         return jsonResponse({ vod_connections: [] });
       }
-      if (url.endsWith('/proxy/ts/status/channel-1')) {
+      if (url.endsWith(`/proxy/ts/status/${CHANNEL_UUID}`)) {
         return jsonResponse({
-          channel_id: 'channel-1',
+          channel_id: CHANNEL_UUID,
           channel_name: 'News 24',
           ffmpeg_speed: 0.94,
           video_codec: 'H264',
@@ -235,10 +264,10 @@ describe('DispatcharrClient', () => {
         ]);
       }
       if (url.endsWith('/api/channels/channels/by-uuids/')) {
-        return jsonResponse([{ uuid: 'channel-1', logo_id: 'logo-123' }]);
+        return jsonResponse([{ uuid: CHANNEL_UUID, logo_id: 'logo-123' }]);
       }
       if (url.endsWith('/api/epg/current-programs/')) {
-        return jsonResponse([{ channel_uuid: 'channel-1', title: 'Morning News' }]);
+        return jsonResponse([{ channel_uuid: CHANNEL_UUID, title: 'Morning News' }]);
       }
 
       return jsonResponse({ error: 'not found' }, { status: 404 });
@@ -275,25 +304,25 @@ describe('DispatcharrClient', () => {
       }
       if (url.endsWith('/proxy/ts/status')) {
         return jsonResponse({
-          channels: [{ channel_id: 'channel-1', channel_name: 'News 24', client_count: 1 }],
+          channels: [{ channel_id: CHANNEL_UUID, channel_name: 'News 24', client_count: 1 }],
         });
       }
       if (url.endsWith('/proxy/vod/stats/')) {
         return jsonResponse({ vod_connections: [] });
       }
-      if (url.endsWith('/proxy/ts/status/channel-1')) {
+      if (url.endsWith(`/proxy/ts/status/${CHANNEL_UUID}`)) {
         return jsonResponse({
-          channel_id: 'channel-1',
+          channel_id: CHANNEL_UUID,
           channel_name: 'News 24',
           ffmpeg_speed: 1.04,
           clients: [{ client_id: 'client-1', user_id: '7', ip_address: '198.51.100.10' }],
         });
       }
       if (url.endsWith('/api/channels/channels/by-uuids/')) {
-        return jsonResponse([{ uuid: 'channel-1', logo_id: 'logo-123' }]);
+        return jsonResponse([{ uuid: CHANNEL_UUID, logo_id: 'logo-123' }]);
       }
       if (url.endsWith('/api/epg/current-programs/')) {
-        return jsonResponse([{ channel_uuid: 'channel-1', title: 'Morning News' }]);
+        return jsonResponse([{ channel_uuid: CHANNEL_UUID, title: 'Morning News' }]);
       }
       if (url.endsWith('/api/core/outputprofiles/')) {
         throw new Error('output profiles endpoint should not be called');
@@ -313,10 +342,10 @@ describe('DispatcharrClient', () => {
     const client = new DispatcharrClient({ url: 'http://dispatcharr.local/', token: 'api-key' });
     const liveSessions = [
       {
-        sessionKey: 'channel-1:client-1',
+        sessionKey: `${CHANNEL_UUID}:client-1`,
         userId: '7',
         user: { id: '7', username: 'Valid User' },
-        mediaId: 'channel-1',
+        mediaId: CHANNEL_UUID,
         media: { type: 'episode', title: 'Morning News' },
       },
     ];
