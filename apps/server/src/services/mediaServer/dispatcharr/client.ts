@@ -508,6 +508,18 @@ export class DispatcharrClient implements IMediaServerClient {
     return true;
   }
 
+  async getAccountProfiles(): Promise<typeof NOT_NEEDED> {
+    return NOT_NEEDED;
+  }
+
+  async getRequests(): Promise<typeof NOT_NEEDED> {
+    return NOT_NEEDED;
+  }
+
+  async getRequestPosterPath(): Promise<typeof NOT_NEEDED> {
+    return NOT_NEEDED;
+  }
+
   async getLibraryItems(): Promise<{ items: MediaLibraryItem[]; totalCount: number }> {
     return { items: [], totalCount: 0 };
   }

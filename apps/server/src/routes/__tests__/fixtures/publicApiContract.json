@@ -35,7 +35,7 @@
                     },
                     "type": {
                       "type": "string",
-                      "enum": ["plex", "jellyfin", "emby", "tofa", "dispatcharr"]
+                      "enum": ["plex", "jellyfin", "emby", "tofa", "silo", "dispatcharr"]
                     },
                     "online": {
                       "type": "boolean"
@@ -431,6 +431,23 @@
                           "type": "string",
                           "nullable": true
                         },
+                        "profile": {
+                          "type": "object",
+                          "nullable": true,
+                          "properties": {
+                            "name": {
+                              "type": "string"
+                            },
+                            "thumbUrl": {
+                              "type": "string",
+                              "nullable": true
+                            },
+                            "removed": {
+                              "type": "boolean"
+                            }
+                          },
+                          "required": ["name", "removed", "thumbUrl"]
+                        },
                         "mediaTitle": {
                           "type": "string"
                         },
@@ -752,6 +769,7 @@
                         "player",
                         "posterUrl",
                         "product",
+                        "profile",
                         "progressMs",
                         "resolution",
                         "seasonNumber",
@@ -1722,6 +1740,23 @@
                         }
                       },
                       "required": ["avatarUrl", "id", "thumbUrl", "username"]
+                    },
+                    "profile": {
+                      "type": "object",
+                      "nullable": true,
+                      "properties": {
+                        "name": {
+                          "type": "string"
+                        },
+                        "thumbUrl": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "removed": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": ["name", "removed", "thumbUrl"]
                     }
                   },
                   "required": [
@@ -1742,6 +1777,7 @@
                     "player",
                     "posterUrl",
                     "product",
+                    "profile",
                     "progressMs",
                     "resolution",
                     "seasonNumber",
@@ -1961,7 +1997,7 @@
                     },
                     "server_type": {
                       "type": "string",
-                      "enum": ["plex", "jellyfin", "emby", "tofa", "dispatcharr"]
+                      "enum": ["plex", "jellyfin", "emby", "tofa", "silo", "dispatcharr"]
                     },
                     "state": {
                       "type": "string",
@@ -2345,6 +2381,23 @@
                         }
                       },
                       "required": ["avatar_url", "id", "server_user_id", "thumb_url", "username"]
+                    },
+                    "profile": {
+                      "type": "object",
+                      "nullable": true,
+                      "properties": {
+                        "name": {
+                          "type": "string"
+                        },
+                        "thumb_url": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "removed": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": ["name", "removed", "thumb_url"]
                     }
                   },
                   "required": [
@@ -2372,6 +2425,7 @@
                     "player",
                     "poster_url",
                     "product",
+                    "profile",
                     "progress_ms",
                     "rating_key",
                     "reference_id",
@@ -2483,7 +2537,7 @@
                     },
                     "server_type": {
                       "type": "string",
-                      "enum": ["plex", "jellyfin", "emby", "tofa", "dispatcharr"]
+                      "enum": ["plex", "jellyfin", "emby", "tofa", "silo", "dispatcharr"]
                     },
                     "username": {
                       "type": "string"
@@ -2495,6 +2549,23 @@
                     "user_avatar_url": {
                       "type": "string",
                       "nullable": true
+                    },
+                    "profile": {
+                      "type": "object",
+                      "nullable": true,
+                      "properties": {
+                        "name": {
+                          "type": "string"
+                        },
+                        "thumb_url": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "removed": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": ["name", "removed", "thumb_url"]
                     },
                     "media_type": {
                       "type": "string",
@@ -2855,6 +2926,7 @@
                     "player",
                     "poster_url",
                     "product",
+                    "profile",
                     "progress_ms",
                     "rating_key",
                     "resolution",
@@ -3133,7 +3205,7 @@
                         },
                         "type": {
                           "type": "string",
-                          "enum": ["plex", "jellyfin", "emby", "tofa", "dispatcharr"]
+                          "enum": ["plex", "jellyfin", "emby", "tofa", "silo", "dispatcharr"]
                         }
                       },
                       "required": ["id", "name", "type"]
@@ -3269,7 +3341,7 @@
                       },
                       "type": {
                         "type": "string",
-                        "enum": ["plex", "jellyfin", "emby", "tofa", "dispatcharr"]
+                        "enum": ["plex", "jellyfin", "emby", "tofa", "silo", "dispatcharr"]
                       }
                     },
                     "required": ["id", "name", "type"]
@@ -3399,7 +3471,7 @@
                     },
                     "server_type": {
                       "type": "string",
-                      "enum": ["plex", "jellyfin", "emby", "tofa", "dispatcharr"]
+                      "enum": ["plex", "jellyfin", "emby", "tofa", "silo", "dispatcharr"]
                     },
                     "historical": {
                       "type": "boolean"
@@ -3503,7 +3575,7 @@
                           },
                           "server_type": {
                             "type": "string",
-                            "enum": ["plex", "jellyfin", "emby", "tofa", "dispatcharr"]
+                            "enum": ["plex", "jellyfin", "emby", "tofa", "silo", "dispatcharr"]
                           },
                           "username": {
                             "type": "string"
@@ -3515,6 +3587,23 @@
                           "user_avatar_url": {
                             "type": "string",
                             "nullable": true
+                          },
+                          "profile": {
+                            "type": "object",
+                            "nullable": true,
+                            "properties": {
+                              "name": {
+                                "type": "string"
+                              },
+                              "thumb_url": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "removed": {
+                                "type": "boolean"
+                              }
+                            },
+                            "required": ["name", "removed", "thumb_url"]
                           },
                           "media_type": {
                             "type": "string",
@@ -3883,6 +3972,7 @@
                           "player",
                           "poster_url",
                           "product",
+                          "profile",
                           "progress_ms",
                           "rating_key",
                           "resolution",
@@ -3957,7 +4047,7 @@
                           },
                           "server_type": {
                             "type": "string",
-                            "enum": ["plex", "jellyfin", "emby", "tofa", "dispatcharr"]
+                            "enum": ["plex", "jellyfin", "emby", "tofa", "silo", "dispatcharr"]
                           },
                           "username": {
                             "type": "string"
@@ -3969,6 +4059,23 @@
                           "user_avatar_url": {
                             "type": "string",
                             "nullable": true
+                          },
+                          "profile": {
+                            "type": "object",
+                            "nullable": true,
+                            "properties": {
+                              "name": {
+                                "type": "string"
+                              },
+                              "thumb_url": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "removed": {
+                                "type": "boolean"
+                              }
+                            },
+                            "required": ["name", "removed", "thumb_url"]
                           },
                           "media_type": {
                             "type": "string",
@@ -4337,6 +4444,7 @@
                           "player",
                           "poster_url",
                           "product",
+                          "profile",
                           "progress_ms",
                           "rating_key",
                           "resolution",
@@ -4462,7 +4570,7 @@
                               },
                               "server_type": {
                                 "type": "string",
-                                "enum": ["plex", "jellyfin", "emby", "tofa", "dispatcharr"]
+                                "enum": ["plex", "jellyfin", "emby", "tofa", "silo", "dispatcharr"]
                               },
                               "username": {
                                 "type": "string"
@@ -4474,6 +4582,23 @@
                               "user_avatar_url": {
                                 "type": "string",
                                 "nullable": true
+                              },
+                              "profile": {
+                                "type": "object",
+                                "nullable": true,
+                                "properties": {
+                                  "name": {
+                                    "type": "string"
+                                  },
+                                  "thumb_url": {
+                                    "type": "string",
+                                    "nullable": true
+                                  },
+                                  "removed": {
+                                    "type": "boolean"
+                                  }
+                                },
+                                "required": ["name", "removed", "thumb_url"]
                               },
                               "media_type": {
                                 "type": "string",
@@ -4842,6 +4967,7 @@
                               "player",
                               "poster_url",
                               "product",
+                              "profile",
                               "progress_ms",
                               "rating_key",
                               "resolution",
@@ -4955,7 +5081,7 @@
                               },
                               "type": {
                                 "type": "string",
-                                "enum": ["plex", "jellyfin", "emby", "tofa", "dispatcharr"]
+                                "enum": ["plex", "jellyfin", "emby", "tofa", "silo", "dispatcharr"]
                               }
                             },
                             "required": ["id", "name", "type"]
@@ -5130,7 +5256,7 @@
                     },
                     "server_type": {
                       "type": "string",
-                      "enum": ["plex", "jellyfin", "emby", "tofa", "dispatcharr"]
+                      "enum": ["plex", "jellyfin", "emby", "tofa", "silo", "dispatcharr"]
                     },
                     "library_id": {
                       "type": "string"
@@ -5679,7 +5805,7 @@
                     },
                     "server_type": {
                       "type": "string",
-                      "enum": ["plex", "jellyfin", "emby", "tofa", "dispatcharr"]
+                      "enum": ["plex", "jellyfin", "emby", "tofa", "silo", "dispatcharr"]
                     },
                     "state": {
                       "type": "string",
@@ -6063,6 +6189,23 @@
                         }
                       },
                       "required": ["avatar_url", "id", "server_user_id", "thumb_url", "username"]
+                    },
+                    "profile": {
+                      "type": "object",
+                      "nullable": true,
+                      "properties": {
+                        "name": {
+                          "type": "string"
+                        },
+                        "thumb_url": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "removed": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": ["name", "removed", "thumb_url"]
                     }
                   },
                   "required": [
@@ -6090,6 +6233,7 @@
                     "player",
                     "poster_url",
                     "product",
+                    "profile",
                     "progress_ms",
                     "rating_key",
                     "reference_id",
@@ -6228,7 +6372,7 @@
                           },
                           "server_type": {
                             "type": "string",
-                            "enum": ["plex", "jellyfin", "emby", "tofa", "dispatcharr"]
+                            "enum": ["plex", "jellyfin", "emby", "tofa", "silo", "dispatcharr"]
                           },
                           "server_user_id": {
                             "type": "string",
@@ -6334,7 +6478,7 @@
                     },
                     "server_type": {
                       "type": "string",
-                      "enum": ["plex", "jellyfin", "emby", "tofa", "dispatcharr"]
+                      "enum": ["plex", "jellyfin", "emby", "tofa", "silo", "dispatcharr"]
                     },
                     "server_user_id": {
                       "type": "string",
@@ -6505,7 +6649,7 @@
                     },
                     "server_type": {
                       "type": "string",
-                      "enum": ["plex", "jellyfin", "emby", "tofa", "dispatcharr"]
+                      "enum": ["plex", "jellyfin", "emby", "tofa", "silo", "dispatcharr"]
                     },
                     "state": {
                       "type": "string",
@@ -6889,6 +7033,23 @@
                         }
                       },
                       "required": ["avatar_url", "id", "server_user_id", "thumb_url", "username"]
+                    },
+                    "profile": {
+                      "type": "object",
+                      "nullable": true,
+                      "properties": {
+                        "name": {
+                          "type": "string"
+                        },
+                        "thumb_url": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "removed": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": ["name", "removed", "thumb_url"]
                     }
                   },
                   "required": [
@@ -6916,6 +7077,7 @@
                     "player",
                     "poster_url",
                     "product",
+                    "profile",
                     "progress_ms",
                     "rating_key",
                     "reference_id",
@@ -7055,7 +7217,7 @@
                     },
                     "server_type": {
                       "type": "string",
-                      "enum": ["plex", "jellyfin", "emby", "tofa", "dispatcharr"]
+                      "enum": ["plex", "jellyfin", "emby", "tofa", "silo", "dispatcharr"]
                     },
                     "library_id": {
                       "type": "string"
@@ -7169,7 +7331,7 @@
                     },
                     "server_type": {
                       "type": "string",
-                      "enum": ["plex", "jellyfin", "emby", "tofa", "dispatcharr"]
+                      "enum": ["plex", "jellyfin", "emby", "tofa", "silo", "dispatcharr"]
                     },
                     "library_id": {
                       "type": "string"

@@ -29,6 +29,7 @@ const DESCRIPTIONS = {
   emby: 'servers.addServerDialogDescOther',
   tofa: 'servers.addServerDialogDescOther',
   dispatcharr: 'servers.addServerDialogDescOther',
+  silo: 'servers.addServerDialogDescSilo',
 } as const satisfies Record<ServerType, string>;
 
 export interface AddServerDialogProps {

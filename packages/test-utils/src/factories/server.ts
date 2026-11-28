@@ -27,6 +27,7 @@ const DEFAULT_PORTS: Record<ServerType, number> = {
   emby: 8920,
   tofa: 33333,
   dispatcharr: 9191,
+  silo: 8090,
 };
 
 let serverCounter = 0;

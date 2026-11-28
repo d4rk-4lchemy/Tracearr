@@ -25,6 +25,7 @@ import { TerminateSessionDialog } from './TerminateSessionDialog';
 import { CatchupIcon } from './CatchupIcon';
 import { formatDispatcharrCatchupClock } from './useDispatcharrCatchupCardProgress';
 import { LocalBadge } from './LocalBadge';
+import { AvatarWithProfile } from './AvatarWithProfile';
 import { MediaPageLink } from '@/components/media/MediaPageLink';
 import {
   PLAYBACK_DECISION_LABEL_KEYS,
@@ -231,12 +232,18 @@ export function NowPlayingCard({ session, onClick }: NowPlayingCardProps) {
             {/* Top row: User and badges */}
             <div className="flex items-start justify-between gap-2">
               <div className="flex min-w-0 items-center gap-2">
-                <Avatar className="border-background h-7 w-7 shrink-0 border-2 shadow">
-                  <AvatarImage src={avatarUrl} alt={displayName} />
-                  <AvatarFallback className="text-xs">
-                    {displayName.slice(0, 2).toUpperCase()}
-                  </AvatarFallback>
-                </Avatar>
+                <AvatarWithProfile
+                  serverId={session.serverId}
+                  profile={session.nonMainProfile}
+                  initials="two"
+                >
+                  <Avatar className="border-background h-7 w-7 shrink-0 border-2 shadow">
+                    <AvatarImage src={avatarUrl} alt={displayName} />
+                    <AvatarFallback className="text-xs">
+                      {displayName.slice(0, 2).toUpperCase()}
+                    </AvatarFallback>
+                  </Avatar>
+                </AvatarWithProfile>
                 <span className="truncate text-sm font-medium" title={displayName}>
                   {displayName}
                 </span>
