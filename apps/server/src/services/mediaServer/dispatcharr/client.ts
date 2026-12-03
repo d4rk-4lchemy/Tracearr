@@ -47,6 +47,15 @@ const DEFAULT_ACCESS_TOKEN_TTL_MS = 5 * 60 * 1000;
 const OUTPUT_PROFILE_CACHE_TTL_MS = 60_000;
 const M3U_PROVIDER_CACHE_TTL_MS = 60_000;
 
+const CHANNEL_UUID_PATTERN = /^(?:[0-9a-f]{32}|[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})$/i;
+
+// Direct previews use proxy worker IDs. Only the metadata endpoints require channel UUIDs.
+function channelUuids(channelIds: string[]): string[] {
+  return [
+    ...new Set(channelIds.map((id) => id.trim()).filter((id) => CHANNEL_UUID_PATTERN.test(id))),
+  ];
+}
+
 interface DispatcharrM3uProviderCache {
   expiresAtMs: number;
   namesByProfileId: Map<number, string>;
@@ -508,6 +517,18 @@ export class DispatcharrClient implements IMediaServerClient {
     return true;
   }
 
+  async getAccountProfiles(): Promise<typeof NOT_NEEDED> {
+    return NOT_NEEDED;
+  }
+
+  async getRequests(): Promise<typeof NOT_NEEDED> {
+    return NOT_NEEDED;
+  }
+
+  async getRequestPosterPath(): Promise<typeof NOT_NEEDED> {
+    return NOT_NEEDED;
+  }
+
   async getLibraryItems(): Promise<{ items: MediaLibraryItem[]; totalCount: number }> {
     return { items: [], totalCount: 0 };
   }
@@ -719,7 +740,7 @@ export class DispatcharrClient implements IMediaServerClient {
   }
 
   async getLogoPathByChannelId(channelIds: string[]): Promise<Map<string, string>> {
-    const uniqIds = [...new Set(channelIds.map((id) => id.trim()).filter(Boolean))];
+    const uniqIds = channelUuids(channelIds);
     if (uniqIds.length === 0) return new Map();
 
     try {
@@ -752,7 +773,7 @@ export class DispatcharrClient implements IMediaServerClient {
   }
 
   async getCurrentProgramByChannelId(channelIds: string[]): Promise<Map<string, string>> {
-    const uniqIds = [...new Set(channelIds.map((id) => id.trim()).filter(Boolean))];
+    const uniqIds = channelUuids(channelIds);
     if (uniqIds.length === 0) return new Map();
 
     try {

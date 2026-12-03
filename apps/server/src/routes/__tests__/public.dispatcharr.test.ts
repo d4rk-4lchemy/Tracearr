@@ -14,11 +14,15 @@ const mocks = vi.hoisted(() => ({
   dbExecute: vi.fn(),
   dbSelect: vi.fn(),
   getAllActiveSessions: vi.fn(),
-  buildAvatarUrl: vi.fn((serverId: string | null | undefined, thumbUrl: string | null | undefined) =>
-    serverId && thumbUrl ? `/avatar?server=${serverId}&url=${encodeURIComponent(thumbUrl)}` : null
+  buildAvatarUrl: vi.fn(
+    (serverId: string | null | undefined, thumbUrl: string | null | undefined) =>
+      serverId && thumbUrl ? `/avatar?server=${serverId}&url=${encodeURIComponent(thumbUrl)}` : null
   ),
-  buildPosterUrl: vi.fn((serverId: string | null | undefined, thumbPath: string | null | undefined) =>
-    serverId && thumbPath ? `/poster?server=${serverId}&url=${encodeURIComponent(thumbPath)}` : null
+  buildPosterUrl: vi.fn(
+    (serverId: string | null | undefined, thumbPath: string | null | undefined) =>
+      serverId && thumbPath
+        ? `/poster?server=${serverId}&url=${encodeURIComponent(thumbPath)}`
+        : null
   ),
   normalizeDispatcharrImagePath: vi.fn((thumbPath: string | null | undefined) => {
     if (!thumbPath) return null;
@@ -49,6 +53,11 @@ vi.mock('../../services/imageProxy.js', () => ({
   buildAvatarUrl: mocks.buildAvatarUrl,
   buildPosterUrl: mocks.buildPosterUrl,
   normalizeDispatcharrImagePath: mocks.normalizeDispatcharrImagePath,
+}));
+
+vi.mock('../../services/profiles.js', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../../services/profiles.js')>()),
+  serversHaveProfiles: vi.fn().mockResolvedValue(false),
 }));
 
 vi.mock('../../services/dashboardStats.js', () => ({
@@ -206,65 +215,64 @@ describe('Public API Routes', () => {
   describe('GET /public/history', () => {
     it('maps live channel fields from history rows', async () => {
       const serverId = randomUUID();
-      mocks.dbExecute
-        .mockResolvedValueOnce({ rows: [{ count: 1 }] })
-        .mockResolvedValueOnce({
-          rows: [
-            {
-              id: randomUUID(),
-              started_at: new Date('2026-07-06T10:00:00Z'),
-              stopped_at: new Date('2026-07-06T10:30:00Z'),
-              duration_ms: '1800000',
-              progress_ms: 1800000,
-              total_duration_ms: 0,
-              segment_count: '1',
-              watched: true,
-              state: 'stopped',
-              server_id: serverId,
-              server_name: 'Dispatcharr',
-              server_type: 'dispatcharr',
-              media_type: 'live',
-              media_title: 'Evening Movie',
-              grandparent_title: null,
-              season_number: null,
-              episode_number: null,
-              year: null,
-              artist_name: null,
-              album_name: null,
-              track_number: null,
-              disc_number: null,
-              channel_title: 'Classic Hits TV',
-              channel_thumb: 'https://dispatcharr.example.com/api/channels/logos/4671/cache/',
-              thumb_path: '/fallback/program.png',
-              device: 'Chrome',
-              player_name: 'Dispatcharr Client',
-              product: 'Dispatcharr Client',
-              platform: 'Dispatcharr',
-              is_transcode: false,
-              video_decision: 'directplay',
-              audio_decision: 'directplay',
-              bitrate: 0,
-              source_video_codec: null,
-              source_audio_codec: null,
-              source_audio_channels: null,
-              source_video_width: null,
-              source_video_height: null,
-              source_video_details: null,
-              source_audio_details: null,
-              stream_video_codec: null,
-              stream_audio_codec: null,
-              stream_video_details: null,
-              stream_audio_details: null,
-              transcode_info: null,
-              subtitle_info: null,
-              user_id: randomUUID(),
-              server_username: 'viewer',
-              user_thumb_url: null,
-              user_name: null,
-              user_username: 'viewer',
-            },
-          ],
-        });
+      mocks.dbExecute.mockResolvedValueOnce({ rows: [{ count: 1 }] }).mockResolvedValueOnce({
+        rows: [
+          {
+            id: randomUUID(),
+            started_at: new Date('2026-07-06T10:00:00Z'),
+            stopped_at: new Date('2026-07-06T10:30:00Z'),
+            duration_ms: '1800000',
+            progress_ms: 1800000,
+            total_duration_ms: 0,
+            segment_count: '1',
+            watched: true,
+            state: 'stopped',
+            server_id: serverId,
+            server_name: 'Dispatcharr',
+            server_type: 'dispatcharr',
+            profile_id: null,
+            media_type: 'live',
+            media_title: 'Evening Movie',
+            grandparent_title: null,
+            season_number: null,
+            episode_number: null,
+            year: null,
+            artist_name: null,
+            album_name: null,
+            track_number: null,
+            disc_number: null,
+            channel_title: 'Classic Hits TV',
+            channel_thumb: 'https://dispatcharr.example.com/api/channels/logos/4671/cache/',
+            thumb_path: '/fallback/program.png',
+            device: 'Chrome',
+            player_name: 'Dispatcharr Client',
+            product: 'Dispatcharr Client',
+            platform: 'Dispatcharr',
+            is_transcode: false,
+            video_decision: 'directplay',
+            audio_decision: 'directplay',
+            bitrate: 0,
+            source_video_codec: null,
+            source_audio_codec: null,
+            source_audio_channels: null,
+            source_video_width: null,
+            source_video_height: null,
+            source_video_details: null,
+            source_audio_details: null,
+            stream_video_codec: null,
+            stream_audio_codec: null,
+            stream_video_details: null,
+            stream_audio_details: null,
+            transcode_info: null,
+            subtitle_info: null,
+            user_id: randomUUID(),
+            server_username: 'viewer',
+            user_thumb_url: null,
+            user_name: null,
+            user_username: 'viewer',
+          },
+        ],
+      });
       app = await buildTestApp();
 
       const response = await app.inject({

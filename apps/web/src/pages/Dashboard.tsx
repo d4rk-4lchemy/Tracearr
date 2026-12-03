@@ -105,15 +105,8 @@ function ServerDashboard({ actions }: { actions?: ReactNode }) {
 
   const liveSelected = selectedServers.filter((s) => !s.historicalAt);
 
-  const singleProcessLabel = singleServer
-    ? {
-        plex: 'Plex Media Server',
-        jellyfin: 'Jellyfin',
-        emby: 'Emby',
-        tofa: 'tofa',
-        dispatcharr: 'Dispatcharr',
-      }[singleServer.type]
-    : undefined;
+  const singleProcessLabel =
+    singleServer?.type === 'plex' ? 'Plex Media Server' : singleProfile?.displayName;
 
   const {
     series: multiLiveStats,

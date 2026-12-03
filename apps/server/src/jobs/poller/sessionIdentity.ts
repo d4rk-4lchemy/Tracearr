@@ -12,7 +12,7 @@ import type { BuildCompositeKeyInput } from './types.js';
 
 /**
  * Build a cache/tracking key for a session.
- * Plex: `serverId:sessionKey`. JF/Emby: `serverId:userId:deviceId:ratingKey`.
+ * Plex, tofa and Silo: `serverId:sessionKey`. JF/Emby: `serverId:userId:deviceId:ratingKey`.
  */
 export function buildCompositeKey(input: BuildCompositeKeyInput): string {
   const { serverType, serverId, externalUserId, deviceId, ratingKey, sessionKey } = input;
@@ -99,6 +99,7 @@ export function canTerminate(
     case 'jellyfin':
     case 'emby':
     case 'dispatcharr':
+    case 'silo':
       return true;
     case 'tofa':
       return !session.sessionKey.startsWith(LIVE_VIEWER_PREFIX);

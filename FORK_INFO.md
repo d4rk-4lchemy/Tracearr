@@ -1,5 +1,78 @@
 # Tracearr Fork Information
 
+## November 28, 2026 — Dispatcharr preview metadata requests
+
+Dispatcharr direct stream previews can report a stream hash or a profile-scoped
+worker ID in `channel_id`. Both are session identifiers. The shared client
+filters inputs to `by-uuids` and `current-programs` to channel UUIDs before
+sending either request. This covers REST polling and WebSocket enrichment.
+Mixed snapshots retain the preview session and get metadata for real
+channels. Snapshots containing only preview IDs skip both metadata requests.
+
+The mixed and preview-only regressions reproduce before the fix and pass
+after it. Prettier, full typecheck, lint, server unit (2,863) and services
+(5,084) pass with Node 26.13.1 and pnpm 12.20.0. Jobs run sequentially
+with two Vitest workers and Turbo concurrency one. Lint retains the same
+214 diagnostics and zero errors. Logs use `.tmp/issue24-*.log`.
+Docker and live-provider smoke are unverified for this change.
+
+## November 28, 2026 — Tracearr 3.3.0 upstream merge
+
+Upstream `main` at `68e715680` brings 53 commits after `70e342584`.
+The 3.3.0 release is `d9f1d26c5`. It adds Silo pairing and provider
+support, playback profiles for tofa and Silo, and imported-history link
+repair. Upstream migrations `0133`–`0137`, snapshots and journal match
+source byte for byte. The Dispatcharr migration ledger remains separate.
+
+The server-change service verifies Dispatcharr token or credential access
+and skips install-identity comparison for that provider. Add Server and
+first-run setup preserve both modes and use the separate Dispatcharr form.
+Dispatcharr reports no profiles or built-in requests, stays out of catalog
+sync, and retains leader-owned realtime, REST fallback, connection keys,
+independent device grouping, Catch-up and exact termination. Seerr linking
+and matching admit Plex, Jellyfin and Emby only. Error codes retain
+Dispatcharr `EXT_005` and tofa `EXT_006`. Silo uses `EXT_007`.
+
+The async image resolver handles Silo signed artwork and preserves
+Dispatcharr image normalization, header-free channel logos and inside poster
+resizing. Shared cache keys, the startup cleanup marker and the browser
+artwork marker remain in use. The Dashboard retains sample-driven Dispatcharr
+bandwidth charts. History keeps a 300px content minimum and fixed widths for
+the surrounding columns, with the new profile column included in the scroll
+width. Public playback responses keep Dispatcharr channel metadata alongside
+upstream profiles. Both fork version channels and all 300 localized fork
+entries survive the merge.
+
+PR-only CI and the four-native-build dual-registry release workflow match the
+pre-merge fork. The Dockerfiles and Helm tree are unchanged. The upstream
+Renovate/Vouch workflow and PR-label policy changes are excluded.
+Preservation audit: `.tmp/merge-330-preservation-audit.json`.
+
+Full non-Docker CI-equivalent validation passes with Node 26.13.1 and pnpm
+12.20.0, frozen-lockfile install, cleared Turbo cache and a 4 GB Node heap.
+Heavy jobs run sequentially under the local 8 GB budget with two Vitest
+workers and Turbo concurrency one. Lint, typecheck, translations, five
+server groups, web, coverage and build pass. The server groups and web pass
+12,484 tests without skips (unit 2,862, services 5,083, routes 1,549, auth 51,
+security 108, web 2,831). Shared adds 513 passes. Coverage passes 7,769 tests
+and every threshold, with 74.84% statements, 68.67% branches, 76.29% functions
+and 76.46% lines. Prettier passes on 127 reconciled files.
+
+Final lint reports 214 warnings and zero errors, up 24 from 190. The added
+diagnostics are upstream React and TypeScript checks. Listener warnings,
+Vite native-config notices, the web chunk-size warning and Vitest performance
+advisories remain. The strict API contract keeps its existing comparator.
+The fixture adds Silo to the server type enum and the new nullable playback
+profile to public responses. The first services and routes runs caught
+fixture expectations around image candidates, Silo polling and Dispatcharr
+history profile lookup. The complete reruns pass. Results and logs use
+`.tmp/merge-330-*`, with final reruns marked `-final`.
+
+Docker integration and E2E are omitted at the user's request. Image builds,
+database upgrades and live-provider manual smoke are unverified. Automated
+Dispatcharr coverage exercises token and credential flows, realtime and
+polling, history and Catch-up, artwork and termination.
+
 ## November 21, 2026 — PR #22 main reconciliation
 
 GitHub PR #22 (`2045ca022`) is approved and merged into GitHub main as
@@ -829,9 +902,9 @@ pushed or release created in this validation.
 - Fork working tree: `/home/dev/work/Tracearr`
 - Fork branch: `develop`
 - Source repository checkout: `/tmp/Tracearr`
-- Source branch/SHA inspected: `main` at `70e342584`
-- Last shared upstream commit found during inspection: `0d9efff12` (before merge)
-- Latest upstream commit merged into the current working tree: `70e342584`
+- Source branch/SHA inspected: `main` at `68e715680`
+- Last shared upstream commit found during inspection: `70e342584` (before merge)
+- Latest upstream commit merged into the current working tree: `68e715680`
 - Temporary comparison ref used locally: `source-tmp/main`
 
 Useful commands for re-checking this later:

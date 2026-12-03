@@ -30,6 +30,7 @@ export async function readServerFacts(
     case 'jellyfin':
     case 'emby':
     case 'dispatcharr':
+    case 'silo':
       return {};
     case 'tofa': {
       const client = new TofaClient({ url, token });
@@ -76,6 +77,7 @@ export function stopRefusal(session: {
     case 'jellyfin':
     case 'emby':
     case 'dispatcharr':
+    case 'silo':
       return null;
     case 'tofa':
       if (session.sessionKey.startsWith(LIVE_VIEWER_PREFIX)) {

@@ -47,6 +47,7 @@ vi.mock('./TerminateSessionDialog', () => ({
 
 function makeSession(overrides: Partial<ActiveSession> = {}): ActiveSession {
   return {
+    profileId: null,
     profileName: null,
     id: 'session-1',
     serverId: 'server-1',
@@ -720,6 +721,24 @@ describe('NowPlayingCard title links', () => {
 
     fireEvent.click(screen.getByText('alice'));
     expect(onClick).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('NowPlayingCard profile', () => {
+  it('puts a non-main profile over the account avatar, by its initial when it has no photo', () => {
+    renderCard({ nonMainProfile: { name: 'Robin', thumbUrl: null, removed: false } });
+
+    const profile = screen.getByRole('img', { name: 'Robin' });
+    expect(profile).toHaveAttribute('title', 'Robin');
+    expect(profile).toHaveTextContent(/^R$/);
+    expect(screen.getByTitle('alice')).toHaveTextContent(/^alice$/);
+  });
+
+  it('shows nothing of a main profile, which plays as the account', () => {
+    renderCard({ profileId: 'p-morgan', profileName: 'Morgan' });
+
+    expect(screen.queryByRole('img', { name: 'Morgan' })).not.toBeInTheDocument();
+    expect(screen.queryByText(/Morgan/)).not.toBeInTheDocument();
   });
 });
 
