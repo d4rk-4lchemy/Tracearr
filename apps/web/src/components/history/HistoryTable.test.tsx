@@ -184,11 +184,12 @@ describe('HistoryTable content layout', () => {
   });
 
   it('recalculates its minimum width when visible columns change', () => {
+    const ipAddress = '2001:0db8:85a3:0000:0000:8a2e:0370:7334';
     render(
       <TooltipProvider>
         <MemoryRouter>
           <HistoryTable
-            sessions={[makeSession()]}
+            sessions={[makeSession({ ipAddress })]}
             columnVisibility={{ ...DEFAULT_COLUMN_VISIBILITY, content: false, ip: true }}
           />
         </MemoryRouter>
@@ -196,6 +197,13 @@ describe('HistoryTable content layout', () => {
     );
 
     expect(screen.getByRole('table')).toHaveStyle({ minWidth: '1090px' });
+    const ip = screen.getByText(ipAddress);
+    expect(ip).toHaveClass('block', 'truncate');
+    expect(ip.closest('td')).toHaveStyle({
+      width: '130px',
+      minWidth: '130px',
+      maxWidth: '130px',
+    });
   });
 });
 

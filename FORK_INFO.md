@@ -1,5 +1,42 @@
 # Tracearr Fork Information
 
+## December 9, 2026 — Tracearr 3.3.1 upstream merge
+
+Upstream `main` at `9c2277bbb` brings 32 commits after `68e715680`,
+including the 3.3.1 release notes. The merge fills gaps in plays-over-time
+statistics, uses square album art in newsletters, scrubs null bytes before
+media matching and version inserts, and updates dependencies and translations.
+The History IP cell truncates long addresses with a tooltip while retaining
+the fork's fixed column widths and scrollable table minimum. Its layout test
+covers the fixed 130px column with an IPv6 address.
+
+The 300 fork-only localized entries survive unchanged and all 12 changed
+Crowdin locale files retain the upstream translations. The upstream migration
+tree matches source byte for byte and the Dispatcharr ledger is unchanged.
+Both image definitions keep the fork's metadata, migration overlay and
+basemap fetch while adopting upstream Node, pnpm, Tailscale and supervised
+Redis pins. The only PR CI change is the E2E Redis digest, also used in the
+local test compose file. The four-native-build dual-registry release workflow
+and Helm chart match the previous fork. The upstream release, insiders and
+Renovate workflows remain excluded. Preservation audit:
+`.tmp/merge-331-preservation-audit.json`.
+
+Full non-Docker CI-equivalent validation passes with Node 26.14.0 and pnpm
+12.26.0, a frozen-lockfile install, cleared Turbo cache and a 4 GB Node heap.
+Heavy jobs run sequentially with two Vitest workers and Turbo concurrency one.
+Lint, typecheck, translations, all five server groups, web, coverage and build
+pass. The server groups and web pass 12,489 tests without skips (unit 2,864,
+services 5,086, routes 1,549, auth 51, security 108, web 2,831). Shared adds 514
+passes and emails adds 54. Coverage passes 7,772 tests and all thresholds:
+74.85% statements, 68.68% branches, 76.30% functions and 76.46% lines. Lint
+retains 214 warnings and zero errors. Prettier passes for the changed
+non-Crowdin source and configuration files. Logs: `.tmp/merge-331-*.log`.
+
+Docker integration and E2E are omitted at the user's request. The new
+plays-over-time query remains unverified against TimescaleDB. Image builds
+and live-provider smoke are unverified. Automated Dispatcharr tests cover
+setup, auth editing, realtime and polling, artwork and termination.
+
 ## November 28, 2026 — Dispatcharr preview metadata requests
 
 Dispatcharr direct stream previews can report a stream hash or a profile-scoped
@@ -902,9 +939,9 @@ pushed or release created in this validation.
 - Fork working tree: `/home/dev/work/Tracearr`
 - Fork branch: `develop`
 - Source repository checkout: `/tmp/Tracearr`
-- Source branch/SHA inspected: `main` at `68e715680`
-- Last shared upstream commit found during inspection: `70e342584` (before merge)
-- Latest upstream commit merged into the current working tree: `68e715680`
+- Source branch/SHA inspected: `main` at `9c2277bbb`
+- Last shared upstream commit found during inspection: `68e715680` (before merge)
+- Latest upstream commit merged into the current working tree: `9c2277bbb`
 - Temporary comparison ref used locally: `source-tmp/main`
 
 Useful commands for re-checking this later:
@@ -1564,6 +1601,10 @@ When merging or rebasing on source `main`, preserve the Dispatcharr overlay deli
 
 ### Latest upstream merge
 
+See the December 9, 2026 entry for `9c2277bbb` at the top of this file.
+
+### Earlier upstream merges
+
 - Upstream `main` at `86db792d` was merged into `develop` on September 23,
   2026. It adds dated server locations, a local/remote classification for
   sessions, a location backfill job, local badges and History filters, and
@@ -2116,21 +2157,13 @@ Recommended merge workflow:
 
 ```bash
 git fetch /tmp/Tracearr main:refs/remotes/source-tmp/main
-git checkout develop
-git checkout -b merge/upstream-main-2026-07-18
+git switch develop
+git switch -c merge/upstream-main
 git merge source-tmp/main
-pnpm install
-pnpm test:unit
-pnpm test:services
-pnpm test:routes
-pnpm test:security
 ```
 
-For this environment, if global `pnpm` or Node is unavailable, use:
-
-```bash
-npx --yes -p node@24 -p pnpm@12.3.4 pnpm test:unit
-```
+Use the toolchain pinned in `package.json` and the complete local CI
+commands in `AGENTS.md` and `MERGE_INSTRUCTION.md`.
 
 ## Minimum Dispatcharr Smoke Test After Merge
 
