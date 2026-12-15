@@ -1,11 +1,10 @@
-# syntax=docker/dockerfile:1@sha256:4edf897a3ffa55b89f906fc8cc78afdb3f1834cc9c7083565e611a8a7d5fe99e
+# syntax=docker/dockerfile:1@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183
 
 # Must match packageManager in package.json.
 # renovate: datasource=npm depName=pnpm versioning=npm
-ARG PNPM_VERSION=12.20.0
+ARG PNPM_VERSION=12.26.0
 
-# Build stage
-FROM node:26-alpine3.23@sha256:39d8c143e60e99ae98f014bebea1e72fc96d3c9bdf9504bc3a27af5c05bfa39f AS builder
+FROM node:26-alpine3.24@sha256:5ad993aa6dbdfde1ee44f2e9d3cfba127e9985815965d4269b7ade77b54a8392 AS pnpm
 
 # pnpm's install script is what puts its native binary in place. corepack never runs it,
 # and npm 12 blocks it unless allowed, so both leave pnpm's shebang-less fallback shim instead.
@@ -13,6 +12,9 @@ ARG PNPM_VERSION
 RUN npm install -g --allow-scripts=pnpm pnpm@${PNPM_VERSION}
 
 WORKDIR /app
+
+# Build stage
+FROM pnpm AS builder
 
 # Copy ALL workspace package.json files for lockfile resolution
 COPY package.json pnpm-workspace.yaml pnpm-lock.yaml ./
@@ -41,11 +43,21 @@ RUN if [ ! -s data/basemap.pmtiles ]; then \
 # Build only production packages (excludes test-utils)
 RUN pnpm turbo run build --filter=@tracearr/shared --filter=@tracearr/server --filter=@tracearr/web
 
-# Production stage
-FROM node:26-alpine3.23@sha256:39d8c143e60e99ae98f014bebea1e72fc96d3c9bdf9504bc3a27af5c05bfa39f AS runner
+# Server runtime deps only: the web app ships as static files, so its packages never load here (ignore-scripts keeps prepare/husky out).
+# A stage of its own so pnpm, its store and its caches stay out of the runner.
+FROM pnpm AS deps
 
-ARG PNPM_VERSION
-RUN npm install -g --allow-scripts=pnpm pnpm@${PNPM_VERSION}
+COPY package.json pnpm-workspace.yaml pnpm-lock.yaml ./
+COPY apps/server/package.json ./apps/server/
+COPY packages/shared/package.json ./packages/shared/
+COPY packages/emails/package.json ./packages/emails/
+RUN pnpm install --prod --frozen-lockfile --ignore-scripts --filter @tracearr/server...
+
+# Production stage
+FROM node:26-alpine3.24@sha256:5ad993aa6dbdfde1ee44f2e9d3cfba127e9985815965d4269b7ade77b54a8392 AS runner
+
+# Nothing runs npm at runtime.
+RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx
 
 RUN apk upgrade --no-cache && apk add --no-cache postgresql-client
 
@@ -53,7 +65,7 @@ RUN apk upgrade --no-cache && apk add --no-cache postgresql-client
 # trails upstream, so this takes Tailscale's static build at the same pin as
 # Dockerfile.supervised.
 # renovate: datasource=deb depName=tailscale
-ARG TAILSCALE_VERSION=1.104.7
+ARG TAILSCALE_VERSION=1.106.4
 ARG TARGETARCH
 RUN wget -qO /tmp/tailscale.tgz "https://pkgs.tailscale.com/stable/tailscale_${TAILSCALE_VERSION}_${TARGETARCH}.tgz" \
     && tar -xzf /tmp/tailscale.tgz -C /tmp \
@@ -77,14 +89,8 @@ ENV NODE_ENV=production
 COPY --from=builder --chown=tracearr:nodejs /app/data/basemap.pmtiles ./data/basemap.pmtiles
 COPY --chown=tracearr:nodejs data/BASEMAP_NOTICE.txt ./data/BASEMAP_NOTICE.txt
 
-# Server runtime deps only: the web app ships as static files, so its packages never load here (ignore-scripts keeps prepare/husky out).
-# Installed before any build output is copied so a code-only change reuses this layer.
-COPY --chown=tracearr:nodejs package.json pnpm-workspace.yaml pnpm-lock.yaml ./
-COPY --chown=tracearr:nodejs apps/server/package.json ./apps/server/
-COPY --chown=tracearr:nodejs packages/shared/package.json ./packages/shared/
-COPY --chown=tracearr:nodejs packages/emails/package.json ./packages/emails/
-RUN pnpm install --prod --frozen-lockfile --ignore-scripts --filter @tracearr/server... && \
-    chown -R tracearr:nodejs /app
+# Copied before any build output so a code-only change reuses this layer.
+COPY --from=deps --chown=tracearr:nodejs /app ./
 
 # GeoIP databases, refreshed from MaxMind on every build
 COPY --chown=tracearr:nodejs data/GeoLite2-City.mmdb ./data/GeoLite2-City.mmdb
@@ -110,7 +116,7 @@ COPY --from=builder --chown=tracearr:nodejs /app/assets/logo.png ./assets/logo.p
 
 # Create image cache and backup directories
 RUN mkdir -p /app/data/image-cache /data/tracearr/image-cache /data/backup && \
-    chown tracearr:nodejs /app/data/image-cache /data/tracearr /data/tracearr/image-cache /data/backup
+    chown tracearr:nodejs /app /app/data/image-cache /data/tracearr /data/tracearr/image-cache /data/backup
 
 COPY docker/entrypoint.sh /entrypoint.sh
 RUN chmod +x /entrypoint.sh

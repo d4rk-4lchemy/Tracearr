@@ -12,6 +12,7 @@ import {
   type SubtitleInfo,
 } from '@tracearr/shared';
 import { sanitizeCodec } from '../../../utils/codecNormalizer.js';
+import { libraryAddedAt } from '../../../utils/libraryDates.js';
 import {
   normalizeStreamDecisions,
   type StreamDecisions,
@@ -202,7 +203,7 @@ export function siloHistoryProfileNaming(row: SiloHistoryRow): ProfileNaming {
 
 /** Time watched as Silo's history page shows it: the measurement, else the end position capped at the time from start to end */
 export function siloWatchedSeconds(row: SiloHistoryRow): number {
-  if (row.played_seconds !== null) return row.played_seconds;
+  if (row.played_seconds !== null) return Math.max(row.played_seconds, 0);
   const elapsed = (Date.parse(row.ended_at) - Date.parse(row.started_at)) / 1000;
   const capped = Number.isFinite(elapsed)
     ? Math.min(row.end_position_seconds, Math.max(elapsed, 0))
@@ -376,7 +377,7 @@ export function parseSiloLibraryListing(
       title: entry.title,
       mediaType: 'movie',
       year: entry.year,
-      addedAt: new Date(entry.added_at),
+      addedAt: libraryAddedAt(new Date(entry.added_at), entry.year),
       imdbId: entry.imdb_id || undefined,
       tmdbId: providerId(entry.tmdb_id),
       tvdbId: providerId(entry.tvdb_id),
