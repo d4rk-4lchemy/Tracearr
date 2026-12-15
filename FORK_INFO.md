@@ -1,5 +1,45 @@
 # Tracearr Fork Information
 
+## December 15, 2026 — Tracearr 3.3.3 upstream merge
+
+Upstream `main` at `615ff237c` adds 32 commits after `9c2277bbb`. On upgrade,
+a maintenance job removes library history dated before 2015. Startup and
+library sync both request this cleanup. Codec and resolution totals now
+count unique titles. Imports ignore negative play and pause times. JSON
+stream webhooks include the session ID and server, and non-violation
+automation sends use the `automation_triggered` event.
+
+Both Dockerfiles install production dependencies in a separate stage and
+retain fork metadata, basemap preparation and the Dispatcharr migration
+ledger. The supervised image pins the TimescaleDB loader and retries extension
+creation on startup. The upstream migration tree matches source and the fork
+ledger is unchanged. PR CI and test Compose share the updated Redis digest.
+The dual-registry release workflow and Helm files match the prior fork.
+Upstream insiders and release workflows stay excluded.
+
+Before this documentation update, the added and removed lines in the fork
+relative to upstream changed only in workflow and Helm files. The Dispatcharr
+library guards, session handling and uncropped artwork overlay are intact.
+See `.tmp/merge-333-audit.json`.
+
+Full non-Docker CI passed with Node 26.15.0, pnpm 12.26.0, frozen install,
+cleared Turbo cache and a 4 GB heap. Jobs ran sequentially with two Vitest
+workers and Turbo concurrency one. Lint, typecheck, translations, build and
+Prettier on 57 changed files passed. Server and web passed 12,511 tests
+(unit 2,874, services 5,098, routes 1,549, auth 51, security 108, web 2,831).
+Shared passed 516 and emails 54. Coverage passed 7,789 tests and all thresholds
+(74.76% statements, 68.65% branches, 76.29% functions, 76.36% lines).
+
+The initial 215 lint warnings fell to 214 after rebuilding shared declarations.
+The jsonWebhook.ts warning for AUTOMATION_TRIGGERED disappeared. Compared to
+3.3.1, Oxlint 1.97 reports a React effect warning in unchanged numeric-input.tsx
+and one fewer non-null assertion in maintenanceQueue.ts. Listener warning
+counts match the prior baseline. Logs are in `.tmp/merge-333-*.log`.
+
+Docker integration and E2E were omitted by request. The library history
+cleanup and aggregate queries remain unverified against TimescaleDB. Image
+builds, supervised startup and live Dispatcharr smoke were not exercised.
+
 ## December 9, 2026 — Tracearr 3.3.1 upstream merge
 
 Upstream `main` at `9c2277bbb` brings 32 commits after `68e715680`,
@@ -939,9 +979,9 @@ pushed or release created in this validation.
 - Fork working tree: `/home/dev/work/Tracearr`
 - Fork branch: `develop`
 - Source repository checkout: `/tmp/Tracearr`
-- Source branch/SHA inspected: `main` at `9c2277bbb`
-- Last shared upstream commit found during inspection: `68e715680` (before merge)
-- Latest upstream commit merged into the current working tree: `9c2277bbb`
+- Source branch/SHA inspected: `main` at `615ff237c`
+- Last shared upstream commit found during inspection: `9c2277bbb` (before merge)
+- Latest upstream commit merged into the current working tree: `615ff237c`
 - Temporary comparison ref used locally: `source-tmp/main`
 
 Useful commands for re-checking this later:
@@ -1601,7 +1641,7 @@ When merging or rebasing on source `main`, preserve the Dispatcharr overlay deli
 
 ### Latest upstream merge
 
-See the December 9, 2026 entry for `9c2277bbb` at the top of this file.
+See the December 15, 2026 entry for `615ff237c` at the top of this file.
 
 ### Earlier upstream merges
 

@@ -177,6 +177,7 @@ import {
   shutdownMaintenanceQueue,
   enqueueServerLocationSyncIfBehind,
   enqueueImportedLinkRepairIfBehind,
+  enqueueLibraryHistoryTrimIfNeeded,
   seedSnapshotsNormalizedAt,
 } from './jobs/maintenanceQueue.js';
 import {
@@ -1066,6 +1067,9 @@ async function initializeServices(app: FastifyInstance) {
   });
   void enqueueImportedLinkRepairIfBehind().catch((err: unknown) => {
     app.log.error({ err }, 'Failed to check for a pending imported link repair');
+  });
+  void enqueueLibraryHistoryTrimIfNeeded().catch((err: unknown) => {
+    app.log.error({ err }, 'Failed to check for library history before 2015');
   });
 
   // Size the pg pool from the server's real max_connections and the live
