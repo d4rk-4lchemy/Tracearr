@@ -1,5 +1,14 @@
 # Tracearr Fork Information
 
+## December 28, 2026 — Tracearr 3.5.0 release
+
+Upstream main at `59f2db012` (tag `v3.5.0`) adds two commits since
+`99efdb9a6`. The fork takes the December 28 release date from `8cfc62c1e`
+and keeps the Helm chart from fork parent `a2ac0d86e`. Both workflows
+are unchanged. CI runs on PR opened and synchronize events. The image
+workflow publishes stable releases to GHCR and Docker Hub after all four
+native builds succeed. No application code or migrations changed.
+
 ## December 28, 2026 — upstream main after Tracearr 3.5.0-beta.2
 
 Upstream `99efdb9a6` adds 124 commits since `615ff237c`. It includes 3.4.0
@@ -1025,9 +1034,9 @@ pushed or release created in this validation.
 - Fork working tree: `/home/dev/work/Tracearr`
 - Fork branch: `develop`
 - Source repository checkout: `/tmp/Tracearr`
-- Source branch/SHA inspected: `main` at `99efdb9a6`
-- Last shared upstream commit found during inspection: `615ff237c` (before merge)
-- Latest upstream commit merged into the current working tree: `99efdb9a6`
+- Source branch/SHA inspected: `main` at `59f2db012`
+- Last shared upstream commit found during inspection: `99efdb9a6` (before merge)
+- Latest upstream commit merged into the current working tree: `59f2db012`
 - Temporary comparison ref used locally: `source-tmp/main`
 
 Useful commands for re-checking this later:
@@ -1687,7 +1696,7 @@ When merging or rebasing on source `main`, preserve the Dispatcharr overlay deli
 
 ### Latest upstream merge
 
-See the December 15, 2026 entry for `615ff237c` at the top of this file.
+See the December 28, 2026 release entry for `59f2db012` at the top of this file.
 
 ### Earlier upstream merges
 
