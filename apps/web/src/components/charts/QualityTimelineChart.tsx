@@ -13,7 +13,17 @@ import { ChartSkeleton } from '@/components/ui/skeleton';
 import { EmptyState } from '@/components/ui/empty-state';
 import { formatDate, axisDateTimeLabelFormats, parseChartDate } from '@/lib/dateFormat';
 import { RESOLUTION_COLORS } from '@/lib/resolutionColors';
-import { chartLang } from './chartUtils';
+import {
+  AXIS_LABEL_STYLE,
+  AXIS_LINE_COLOR,
+  baseChartOptions,
+  chartLang,
+  LEGEND_MUTED,
+  namedChart,
+  NO_TITLE,
+  TOOLTIP_SURFACE,
+} from './chartUtils';
+import { ChartEmpty } from './ChartEmpty';
 
 // Neighboring ramp steps are close in color, so each tier also gets its own stroke pattern.
 const TIER_DASH: Record<ResolutionLabel, Highcharts.DashStyleValue> = {
@@ -26,14 +36,64 @@ const TIER_DASH: Record<ResolutionLabel, Highcharts.DashStyleValue> = {
   SD: 'LongDashDot',
 };
 
+// Dash and gap lengths Highcharts draws for each pattern, in line widths
+const DASH_LENGTHS: Partial<Record<Highcharts.DashStyleValue, number[]>> = {
+  ShortDash: [3, 1],
+  ShortDot: [1, 1],
+  LongDash: [8, 3],
+  DashDot: [4, 3, 1, 3],
+  Dot: [1, 3],
+  LongDashDot: [8, 3, 1, 3],
+};
+const KEY_LINE_WIDTH = 2;
+
+/** The tiers any of these servers has at some point in the range, highest first. */
+export function qualityTiers(all: LibraryQualityResponse[]): ResolutionLabel[] {
+  return RESOLUTION_LABELS.filter((label) =>
+    all.some(({ data }) => data.some((day) => day.counts[resolutionBucket(label) ?? 'sd'] > 0))
+  );
+}
+
+/** The line color and pattern of each tier, for charts that share one legend. */
+export function QualityLegend({ tiers }: { tiers: ResolutionLabel[] }) {
+  return (
+    <ul className="text-muted-foreground flex flex-wrap gap-x-4 gap-y-1 text-xs">
+      {tiers.map((tier) => (
+        <li key={tier} className="flex items-center gap-1.5">
+          <svg aria-hidden="true" width={30} height={8} viewBox="0 0 30 8">
+            <path
+              d="M0 4H30"
+              stroke={RESOLUTION_COLORS[tier]}
+              strokeWidth={KEY_LINE_WIDTH}
+              strokeDasharray={DASH_LENGTHS[TIER_DASH[tier]]
+                ?.map((length) => length * KEY_LINE_WIDTH)
+                .join(' ')}
+            />
+          </svg>
+          {tier}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 interface QualityTimelineChartProps {
+  /** Names the chart for screen readers. */
+  label: string;
   data: LibraryQualityResponse | undefined;
   isLoading?: boolean;
   height?: number;
-  period?: string;
+  /** For small charts beside each other under a QualityLegend: no legend or axis title of its own. */
+  compact?: boolean;
 }
 
-export function QualityTimelineChart({ data, isLoading, height = 250 }: QualityTimelineChartProps) {
+export function QualityTimelineChart({
+  label,
+  data,
+  isLoading,
+  height = 250,
+  compact = false,
+}: QualityTimelineChartProps) {
   const { t } = useTranslation(['pages', 'common']);
   const options = useMemo<Highcharts.Options>(() => {
     if (!data?.data || data.data.length === 0) {
@@ -50,64 +110,45 @@ export function QualityTimelineChart({ data, isLoading, height = 250 }: QualityT
 
     return {
       lang: chartLang(),
-      chart: {
+      ...baseChartOptions({
         type: 'line',
         height,
-        backgroundColor: 'transparent',
-        style: {
-          fontFamily: 'inherit',
-        },
-        reflow: true,
-      },
-      title: {
-        text: undefined,
-      },
-      credits: {
-        enabled: false,
-      },
+        ...(compact && { spacing: [8, 8, 4, 4] }),
+      }),
       legend: {
-        enabled: true,
+        enabled: !compact,
         align: 'right',
         verticalAlign: 'top',
         floating: false,
-        itemStyle: {
-          color: 'oklch(var(--muted-foreground))',
-          fontWeight: 'normal',
-          fontSize: '12px',
-        },
-        itemHoverStyle: {
-          color: 'oklch(var(--foreground))',
-        },
+        itemStyle: { ...LEGEND_MUTED.itemStyle, fontWeight: 'normal', fontSize: '12px' },
+        itemHoverStyle: LEGEND_MUTED.itemHoverStyle,
       },
       xAxis: {
         type: 'datetime',
-        tickPixelInterval: 120,
+        tickPixelInterval: compact ? 80 : 120,
         dateTimeLabelFormats: axisDateTimeLabelFormats(),
         labels: {
-          style: {
-            color: 'oklch(var(--muted-foreground))',
-            fontSize: '12px',
-          },
+          style: { ...AXIS_LABEL_STYLE, fontSize: '12px' },
         },
-        lineColor: 'oklch(var(--border))',
-        tickColor: 'oklch(var(--border))',
+        lineColor: AXIS_LINE_COLOR,
+        tickColor: AXIS_LINE_COLOR,
         tickLength: 5,
         startOnTick: false,
         endOnTick: false,
       },
       yAxis: {
-        title: {
-          text: t('common:labels.items'),
-          style: {
-            color: 'oklch(var(--muted-foreground))',
-            fontSize: '12px',
-          },
-        },
+        title: compact
+          ? NO_TITLE
+          : {
+              text: t('common:labels.items'),
+              style: {
+                color: 'oklch(var(--muted-foreground))',
+                fontSize: '12px',
+              },
+            },
+        tickAmount: compact ? 3 : undefined,
         labels: {
-          style: {
-            color: 'oklch(var(--muted-foreground))',
-            fontSize: '12px',
-          },
+          style: { ...AXIS_LABEL_STYLE, fontSize: '12px' },
           formatter: function () {
             // Format large numbers with K suffix
             const value = this.value as number;
@@ -117,7 +158,7 @@ export function QualityTimelineChart({ data, isLoading, height = 250 }: QualityT
             return String(value);
           },
         },
-        gridLineColor: 'oklch(var(--border))',
+        gridLineColor: AXIS_LINE_COLOR,
         min: 0,
       },
       plotOptions: {
@@ -133,21 +174,19 @@ export function QualityTimelineChart({ data, isLoading, height = 250 }: QualityT
               },
             },
           },
-          lineWidth: 3,
+          lineWidth: compact ? 2 : 3,
           states: {
             hover: {
-              lineWidth: 3,
+              lineWidth: compact ? 2 : 3,
             },
           },
         },
       },
       tooltip: {
-        backgroundColor: 'oklch(var(--popover))',
-        borderColor: 'oklch(var(--border))',
-        style: {
-          color: 'oklch(var(--popover-foreground))',
-        },
+        ...TOOLTIP_SURFACE,
         shared: true,
+        // A small chart has no room for its own tooltip
+        outside: compact,
         formatter: function () {
           const points = this.points || [];
           const dateStr = formatDate(this.x, { month: 'short', day: 'numeric', year: 'numeric' });
@@ -187,13 +226,21 @@ export function QualityTimelineChart({ data, isLoading, height = 250 }: QualityT
         ],
       },
     };
-  }, [data, height, t]);
+  }, [data, height, compact, t]);
+
+  // Highcharts updates the chart whenever this is a new object
+  const containerProps = useMemo(() => namedChart(label), [label]);
 
   if (isLoading) {
     return <ChartSkeleton height={height} />;
   }
 
-  if (!data?.data || data.data.length === 0) {
+  if (!data || qualityTiers([data]).length === 0) {
+    if (compact) {
+      return (
+        <ChartEmpty height={height} message={t('library.charts.qualityTimeline.empty.title')} />
+      );
+    }
     return (
       <EmptyState
         icon={BarChart3}
@@ -204,10 +251,9 @@ export function QualityTimelineChart({ data, isLoading, height = 250 }: QualityT
   }
 
   return (
-    <HighchartsReact
-      highcharts={Highcharts}
-      options={options}
-      containerProps={{ style: { width: '100%', height: '100%' } }}
-    />
+    // The library draws in an effect: without this height the page jumps
+    <div style={{ minHeight: height }}>
+      <HighchartsReact highcharts={Highcharts} options={options} containerProps={containerProps} />
+    </div>
   );
 }

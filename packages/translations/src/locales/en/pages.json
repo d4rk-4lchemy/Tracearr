@@ -153,7 +153,16 @@
     "resources": {
       "system": "System",
       "perServer": "per server",
-      "average": "Avg:"
+      "programOnly": "CPU and RAM are what the media server program uses, not the whole machine.",
+      "windowAverage": "2 min avg",
+      "notReported": "Not reported",
+      "tokenRejected": "Token rejected",
+      "noTraffic": "No traffic",
+      "needsPlugin": "Needs the Tracearr plugin",
+      "pluginProblem": "Plugin is not working",
+      "lastReading": "Last reading, not current",
+      "average": "Avg:",
+      "total": "Total"
     },
     "unknownLocation": "Unknown location",
     "unknownQuality": "Unknown quality",
@@ -477,7 +486,6 @@
     "overview": {
       "lastUpdated": "Last updated:",
       "totalItems": "Total Items",
-      "shows": "shows",
       "added": "Added",
       "libraryGrowth": "Library Growth",
       "failedToLoad": "Failed to load library statistics",
@@ -487,10 +495,10 @@
       "thisMonth": "this month",
       "thisYear": "this year",
       "serversNeedSync": "These servers need to sync:",
-      "movieCount_one": "{{count}} movie",
-      "movieCount_other": "{{count}} movies",
-      "showCount_one": "{{count}} show",
-      "showCount_other": "{{count}} shows",
+      "movieCount_one": "{{count, number}} movie",
+      "movieCount_other": "{{count, number}} movies",
+      "showCount_one": "{{count, number}} show",
+      "showCount_other": "{{count, number}} shows",
       "notWatchedByYou": "Not watched by you",
       "memberEmpty": {
         "title": "Nothing here yet",
@@ -505,10 +513,10 @@
       "codecBrowse": {
         "movies": "Browse movies",
         "shows": "Browse TV shows",
-        "movieCount_one": "{{count}} movie",
-        "movieCount_other": "{{count}} movies",
-        "episodeCount_one": "{{count}} episode",
-        "episodeCount_other": "{{count}} episodes"
+        "movieCount_one": "{{count, number}} movie",
+        "movieCount_other": "{{count, number}} movies",
+        "episodeCount_one": "{{count, number}} episode",
+        "episodeCount_other": "{{count, number}} episodes"
       },
       "codec": {
         "title": "Codec Distribution",
@@ -523,14 +531,15 @@
         "noMusic": {
           "title": "No music content",
           "description": "Music codec data will appear once music tracks are in your library."
-        }
+        },
+        "inOther": "In Other"
       },
       "resolution": {
-        "tooltip": "<b>{{name}}</b>: {{value, number}} of {{total, number}} titles ({{percent}}%)",
         "itemCount_one": "{{count, number}} item",
-        "itemCount_other": "{{count, number}} items",
-        "empty": "No {{type}} quality data available"
-      }
+        "itemCount_other": "{{count, number}} items"
+      },
+      "shareNote": "Bars show the share of each server's items",
+      "openFullSize": "Open {{server}} at full size"
     },
     "storage": {
       "totalStorage": "Total Storage",
@@ -554,7 +563,6 @@
       "duplicatesTitle": "Duplicates",
       "duplicatesSubtitle": "Titles stored as more than one physical file, across servers, libraries, and versions.",
       "growthPreChangeover": "based on pre-update history",
-      "loadingDuplicates": "Loading duplicates...",
       "duplicatesFailed": "Failed to load duplicates",
       "noDuplicatesTitle": "No duplicates found",
       "noDuplicatesDesc": "No titles with more than one physical file detected.",
@@ -577,8 +585,8 @@
       },
       "stale": {
         "tabs": {
-          "neverWatched": "Never Watched ({{count}})",
-          "stale": "Stale Content ({{count}})"
+          "neverWatched": "Never Watched ({{count, number}})",
+          "stale": "Stale Content ({{count, number}})"
         },
         "empty": {
           "title": "No stale content",
@@ -606,11 +614,11 @@
       },
       "growthPerMonth": "+{{size}}/mo",
       "dataDaysProgress": "{{days}} of {{min}} days",
-      "groupCount_one": "{{count}} group",
-      "groupCount_other": "{{count}} groups",
+      "groupCount_one": "{{count, number}} group",
+      "groupCount_other": "{{count, number}} groups",
       "recoverableSize": "{{size}} recoverable",
-      "itemCount_one": "{{count}} item",
-      "itemCount_other": "{{count}} items",
+      "itemCount_one": "{{count, number}} item",
+      "itemCount_other": "{{count, number}} items",
       "unusedSize": "{{size}} unused",
       "roi": {
         "empty": {
@@ -629,10 +637,12 @@
         "fuzzy": "Fuzzy",
         "versions": "Versions",
         "label": "{{confidence}} ({{match}})"
-      }
+      },
+      "shrinkPerMonth": "-{{size}}/mo",
+      "predictedIn_one": "In {{count}} day",
+      "predictedIn_other": "In {{count}} days"
     },
     "watch": {
-      "watched": "Watched",
       "totalWatchTime": "Total Watch Time",
       "completed": "Completed",
       "peakHour": "Peak Hour",
@@ -663,8 +673,8 @@
           "description": "Watch multiple episodes in a row to see binge patterns."
         }
       },
-      "percentWatchedValue": "{{pct}}% watched",
-      "avgPerItemValue": "{{value}} avg per item",
+      "playedOfValue": "of {{total, number}} items, {{pct}}%",
+      "avgPlaysPerItemValue": "{{value}} avg plays per item",
       "top": {
         "movies": {
           "empty": {
@@ -763,14 +773,10 @@
         }
       },
       "monthly": {
-        "watchCount": "Watch Count",
-        "empty": {
-          "title": "No viewing data",
-          "description": "Viewing trends will appear here once data is available"
-        }
+        "watchCount": "Watch Count"
       },
-      "watchesValue_one": "Watches: {{count}}",
-      "watchesValue_other": "Watches: {{count}}",
+      "watchesValue_one": "Watches: {{count, number}}",
+      "watchesValue_other": "Watches: {{count, number}}",
       "growth": {
         "empty": {
           "title": "No growth data",
@@ -778,26 +784,23 @@
         }
       },
       "hourly": {
-        "watches": "Watches",
-        "empty": {
-          "title": "No hourly data",
-          "description": "Watch distribution by hour will appear here once data is available"
-        }
+        "watches": "Watches"
       },
       "completion": {
         "inProgress": "In Progress",
-        "notStarted": "Not Started",
-        "tooltip_one": "<b>{{count}}</b> item ({{percent}}%)",
-        "tooltip_other": "<b>{{count}}</b> items ({{percent}}%)",
+        "notPlayedInRange": "Not played in this range",
         "empty": {
-          "title": "No completion data",
-          "description": "Completion breakdown will appear here once watch data is available"
+          "title": "No completion data"
         }
-      }
+      },
+      "ownScale": "Each chart has its own scale"
     }
   },
   "activity": {
     "playsOverTime": "Plays Over Time",
+    "hoursOverTime": "Hours Over Time",
+    "totalHours": "{{value}} total",
+    "perPlay": "{{value}} per play",
     "concurrentStreams": "Concurrent Streams",
     "engagementBreakdown": "Engagement Breakdown",
     "howUsersEngage": "How users engage with content",
@@ -1279,10 +1282,19 @@
         "current": "this time",
         "total": "in total"
       },
+      "playedFor": {
+        "prefix": "A viewer has played for",
+        "unit": "minutes without a break",
+        "pauseResets": "A pause of a minute or more restarts the count"
+      },
       "inactiveFor": {
         "prefix": "An account has been inactive for",
         "daysLabel": "Days",
         "unit": "days"
+      },
+      "mediaAdded": {
+        "prefix": "Media is added. Wait",
+        "unit": "minutes for more episodes of the same show"
       },
       "rows": {
         "toggle": "Include {{name}}",
@@ -1382,12 +1394,16 @@
         "sessionPaused": "a stream is paused",
         "sessionHeldFor": "a stream has been paused for {{duration}}",
         "sessionHeldForTotal": "a stream has been paused for {{duration}} in total",
+        "sessionPlayedFor": "a viewer has played for {{duration}} without a break",
+        "sessionPlayedForReset": "a viewer has played for {{duration}} without a break or a pause of a minute or more",
         "sessionWatched": "a stream counts as watched",
         "accountInactiveFor": "an account has been inactive for {{duration}}",
         "accountNewDevice": "an account plays from a new device",
         "accountTrustChanged": "an account's trust score changes",
         "accountMediaDownloaded": "an account downloads media",
         "mediaAdded": "media is added",
+        "mediaAddedNoWait": "media is added, without holding the messages",
+        "mediaAddedWait": "media is added, after waiting {{duration}} for more episodes of the same show",
         "mediaUpgraded": "media is upgraded",
         "serverDown": "a server goes down",
         "serverUp": "a server comes back up",
@@ -2016,6 +2032,11 @@
         "description": "Stop a stream that has sat paused past the minutes you allow.",
         "keywords": "pause idle afk stop kill terminate reclaim"
       },
+      "stop-continuous-play": {
+        "name": "Stop streams left playing",
+        "description": "Stop a stream once its viewer has played past the minutes you allow without a break.",
+        "keywords": "binge marathon asleep still watching left on stop kill terminate"
+      },
       "media-added": {
         "name": "New media added",
         "description": "Tell a destination when a library item shows up for the first time.",
@@ -2149,6 +2170,11 @@
           "label": "A stream sits paused",
           "description": "A stream has been paused longer than the set number of minutes.",
           "synonyms": "pause, idle, abandoned, stuck, afk"
+        },
+        "sessionPlayedFor": {
+          "label": "A viewer plays without a break",
+          "description": "A viewer has played back to back on one device longer than the set number of minutes.",
+          "synonyms": "binge, marathon, asleep, still watching, left on, continuous"
         },
         "sessionWatched": {
           "description": "A stream passes the watched threshold set in Settings for its media type.",
@@ -2425,7 +2451,10 @@
     "interruptionDescription": "One or more backend services have become unavailable. This page will automatically refresh when connectivity is restored.",
     "unreachable": "Can't reach the Tracearr server right now. Live updates are paused and will resume on their own.",
     "restoreTitle": "Restoring from backup...",
+    "restoreDuration": "This can take a while, longer for a large database. The page reloads when it is done.",
     "restoreFailed": "Restore failed",
+    "restoreDataUnchanged": "Your data was not changed. The owner sees the reason once Tracearr has started again.",
+    "restoreRecovering": "Tracearr is trying to start again. If this page stays, check the server logs.",
     "restorePhase": {
       "validating": "Validating backup",
       "creating_restore_point": "Creating restore point",
@@ -2479,19 +2508,22 @@
     "areaPlaces": "Places",
     "inViewCount_one": "{{count, number}} of {{total, number}} in view",
     "inViewCount_other": "{{count, number}} of {{total, number}} in view",
+    "onlyServer": "Only {{server}} is in color",
     "noneInView": "No locations in this part of the map",
     "showAll": "Show all"
   },
   "devices": {
     "analyzedSessions": "Analyzed Sessions",
-    "analyzedSessionsTooltip_one": "Sessions in device + codec combinations with at least {{count}} session and a known codec. Rare combinations and sessions with no codec info aren't counted.",
-    "analyzedSessionsTooltip_other": "Sessions in device + codec combinations with at least {{count}} sessions and a known codec. Rare combinations and sessions with no codec info aren't counted.",
+    "analyzedSessionsScope": "Every session in the range with a known video codec. Sessions with no codec info aren't counted.",
     "directPlayRate": "Direct Play Rate",
     "videoAndAudio": "Video + Audio",
     "uniqueDevices": "Unique Devices",
     "uniqueCodecs": "Unique Codecs",
     "deviceHealth": "Device Health",
     "deviceHealthDesc": "Direct play rate by device type.",
+    "deviceHealthOrder": "Sorted by transcoded sessions.",
+    "transcodedOf_one": "{{count, number}} of {{sessions, number}} transcoded",
+    "transcodedOf_other": "{{count, number}} of {{sessions, number}} transcoded",
     "transcodeHotspots": "Transcode Hotspots",
     "transcodeHotspotsDesc": "Combinations causing the most transcodes.",
     "deviceAndCodec": "Device + Codec",
@@ -2500,6 +2532,9 @@
     "noTranscodeHotspots": "No transcode hotspots",
     "compatibilityMatrix": "Compatibility Matrix",
     "compatibilityMatrixDesc": "Direct play rates by device and video codec. Sorted by session volume.",
+    "compatibilityMatrixServers": "Direct play rates by server and video codec. Open a server for its devices.",
+    "compatibilityMatrixMinimum_one": "Pairs of device and codec with fewer than {{count}} session are left out.",
+    "compatibilityMatrixMinimum_other": "Pairs of device and codec with fewer than {{count}} sessions are left out.",
     "noDeviceDataPeriod": "No device data in this period",
     "legend": "Legend:",
     "directPlayHigh": "≥80% Direct",
@@ -2523,15 +2558,36 @@
   "statsBandwidth": {
     "dataTransferred": "Data Transferred",
     "avgBitrate": "Avg Bitrate",
-    "avgBitrateMbps": "Avg Bitrate (Mbps)",
     "peakBitrate": "Peak: {{value}} Mbps",
     "totalWatchTime": "Total Watch Time",
     "uniqueUsers": "Unique Users",
-    "dailyUsage": "Daily Bandwidth Usage",
-    "dailyUsageDesc": "Average bitrate and session count over time.",
+    "dailyUsage": "Bandwidth Usage",
+    "usageView": "What the chart shows",
+    "usageData": "Data transferred, including local streams.",
+    "usageAverage": "Average bitrate of a session, including local streams. This is a rate, not an amount of data.",
+    "usageByWeek": "One value per week.",
+    "usageByMonth": "One value per month.",
+    "sessionsPerDay": "Sessions per day",
+    "sessionsPerWeek": "Sessions per week",
+    "sessionsPerMonth": "Sessions per month",
+    "listPeriod": "Period shown in the list",
+    "wholeRange": "Whole range",
+    "serverPeak": "Highest peak",
+    "serverPeaks": "Highest Peak by Server",
+    "chooseServer": "Choose a server to see it in its color above.",
     "noData": "No bandwidth data available",
     "topPeopleTitle": "People by data",
-    "topPeopleCaption": "Top five in this range"
+    "topPeopleCaption": "Top five in this range",
+    "peakCombined": "Peak Combined Bitrate",
+    "peakCombinedDesc": "The highest total of stream bitrates playing at once, for the selected servers together. Uses each stream's reported bitrate for the time it was playing; paused time is left out.",
+    "hoursByBitrate": "Hours by Bitrate",
+    "streamScope": "Streams counted",
+    "remoteStreams": "Remote",
+    "allStreams": "All streams",
+    "streamsAtPeak_one": "{{count, number}} stream",
+    "streamsAtPeak_other": "{{count, number}} streams",
+    "shareOfStreaming": "{{value}}% of streaming time",
+    "bandRange": "{{from}} to {{to}}"
   },
   "statsUsers": {
     "noActivity": "No activity yet",
@@ -2545,10 +2601,10 @@
     },
     "summary": {
       "active": "Active people",
-      "activeOf": "of {{total}}",
+      "activeOf": "of {{total, number}}",
       "topThreeShare": "Top three share",
       "transcoderShare": "Top transcoder share",
-      "transcodesOf": "{{top}} of {{total}} transcodes",
+      "transcodesOf": "{{top, number}} of {{total, number}} transcodes",
       "quiet": "Quiet people",
       "quietDays": "{{days}} days or more"
     },
@@ -2731,8 +2787,8 @@
         "title": "Trend by genre"
       },
       "chart": {
-        "itemCount_one": "{{count}} title",
-        "itemCount_other": "{{count}} titles"
+        "itemCount_one": "{{count, number}} title",
+        "itemCount_other": "{{count, number}} titles"
       },
       "table": {
         "title": "Genre breakdown",
@@ -2754,8 +2810,8 @@
         "ofCountedPlays": "of counted plays",
         "topTitles": "Top titles",
         "topArtists": "Top artists",
-        "artistCount_one": "{{count}} artist",
-        "artistCount_other": "{{count}} artists",
+        "artistCount_one": "{{count, number}} artist",
+        "artistCount_other": "{{count, number}} artists",
         "browse": "Browse this genre",
         "allGenresPeak": "all genres peak {{hour}}"
       }
@@ -2810,7 +2866,7 @@
           "caption": "resume chains, short sessions excluded"
         },
         "watchTime": {
-          "detail": "+{{hours}}h in the last 30 days"
+          "detail": "+{{hours, number}}h in the last 30 days"
         },
         "viewers": {
           "label": "Viewers",
@@ -2975,9 +3031,9 @@
           "watch_time": "Watch time",
           "viewers": "Viewers"
         },
-        "count": "{{loaded}} of {{total}} titles · {{size}}",
-        "countTotal_one": "{{count}} title · {{size}}",
-        "countTotal_other": "{{count}} titles · {{size}}"
+        "count": "{{loaded, number}} of {{total, number}} titles · {{size}}",
+        "countTotal_one": "{{count, number}} title · {{size}}",
+        "countTotal_other": "{{count, number}} titles · {{size}}"
       },
       "scrubber": {
         "label": "Jump to letter",
@@ -3055,8 +3111,8 @@
       "linkSeerr": "Link Seerr",
       "kpi": {
         "requested": "Requested",
-        "landedOf_one": "{{count}} landed",
-        "landedOf_other": "{{count}} landed",
+        "landedOf_one": "{{count, number}} landed",
+        "landedOf_other": "{{count, number}} landed",
         "watched": "Watched",
         "neverPlayed": "Never played",
         "ofLanded": "{{share}} of landed",
@@ -3069,7 +3125,7 @@
       "requested": "Requested",
       "landed": "Landed",
       "watched": "Watched",
-      "share": "{{count}} of {{total}} requests",
+      "share": "{{count, number}} of {{total, number}} requests",
       "empty": "No requests yet"
     },
     "unplayed": {

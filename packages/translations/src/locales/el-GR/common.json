@@ -56,7 +56,8 @@
     "connected": "Συνδεδεμένο",
     "saving": "Αποθηκεύεται...",
     "dismissing": "Απόρριψη...",
-    "acknowledging": "Αναγνώριση..."
+    "acknowledging": "Αναγνώριση...",
+    "unreachable": ""
   },
   "playback": {
     "playing": "Αναπαραγωγή",
@@ -92,7 +93,8 @@
   },
   "time": {
     "today": "Σήμερα",
-    "allTime": "Όλη Την Ώρα"
+    "allTime": "Όλη Την Ώρα",
+    "ago": ""
   },
   "periods": {
     "last7Days": "Τελευταίες 7 Ημέρες",
@@ -113,6 +115,7 @@
     "platform": "Πλατφόρμα",
     "location": "Τοποθεσία",
     "local": "",
+    "moreInfo": "",
     "ipAddress": "Διεύθυνση IP",
     "quality": "Ποιότητα",
     "status": "Κατάσταση",
@@ -159,6 +162,7 @@
     "playback": "",
     "plays": "",
     "weekOf": "",
+    "soFar": "",
     "viewers": "",
     "watchHours": "",
     "completion": "",
@@ -176,7 +180,9 @@
     "selectRow": "Επιλογή γραμμής",
     "pageOf": "",
     "pagination": "",
-    "goToPage": ""
+    "goToPage": "",
+    "sortedAscending": "",
+    "sortedDescending": ""
   },
   "filters": {
     "clearAll": "",
@@ -275,6 +281,7 @@
     "noSessionsFound": "Δεν βρέθηκαν συνεδρίες",
     "noUserData": "Δεν υπάρχουν διαθέσιμα δεδομένα χρήστη",
     "noPlayData": "",
+    "nothingPlayedInRange": "",
     "noLocationData": ""
   },
   "confirmations": {

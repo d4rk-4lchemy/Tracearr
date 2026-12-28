@@ -1,5 +1,51 @@
 # Tracearr Fork Information
 
+## December 28, 2026 — upstream main after Tracearr 3.5.0-beta.2
+
+Upstream `99efdb9a6` adds 124 commits since `615ff237c`. It includes 3.4.0
+and the 3.5.0 beta work. The fork follows upstream pnpm 12.30.1 in the
+workspace and both application Dockerfiles. The PR workflow updates
+setup-node and retains only opened and synchronize. The release workflow
+matches fork parent `6a560095b` exactly, including both native builds per
+variant and both registries. No upstream workflows or Helm changes were
+imported. Both image builds verify the prefetched standard map (zoom 7)
+against basemapPin.json and download it when necessary. Settings offer the
+full zoom 8 map.
+
+Slow server polls now run separately from the main tick. Keep Dispatcharr
+REST options, authoritative WebSocket snapshots, exact stopped row IDs and
+the late-result check together. Dashboard resource charts moved into
+ServerResourcesSection. Batched reads use Dispatcharr Metrics samples in
+Redis and treat zero bandwidth as a reading. The library scope follows
+the selected library-capable servers. Dispatcharr returns NOT_NEEDED for
+the new catalog count and rating-key methods. Live TV has its own series
+in MediaTypeSeriesChart. The 300 previous fork localization entries and
+upstream translations were checked, and Slovak now has the fork keys.
+
+Restore loads into a separate database and runs guarded migrations with
+both journals. Backup metadata retains both migration counts. Neither
+migration tree changed. db/connection.ts resolves the worker database
+before test setup and accepts explicit restore targets after setup.
+
+Non-Docker CI passed with Node 26.15.1 and pnpm 12.30.1, a frozen install,
+cleared Turbo cache and a 4 GB heap. On the 8 GB host the jobs ran in
+sequence with two Vitest workers and Turbo concurrency one. Lint,
+typecheck, translations, formatting and build passed. Server and web
+passed 13,793 tests (unit 3,183, services 5,521, routes 1,635, auth 51,
+security 108, web 3,295). Shared passed 545 and emails 54. Coverage
+passed 8,409 tests and all thresholds (74.33% statements, 68.58% branches,
+74.51% functions, 76.06% lines).
+
+Oxlint reported 222 warnings, up from 214. Of 37 added warnings, 33
+concern deprecated APIs. There were 29 removals. pnpm now warns about
+peerDependencyRules ahead of pnpm 13. Vite reports native config loader
+compatibility and large web chunks. The two Silo pairing mock messages
+in security and coverage already occurred in the 3.3.3 run.
+
+Docker integration on both database versions and E2E were skipped by
+request. Image builds, live database restores and a live Dispatcharr
+smoke test remain unverified.
+
 ## December 15, 2026 — Tracearr 3.3.3 upstream merge
 
 Upstream `main` at `615ff237c` adds 32 commits after `9c2277bbb`. On upgrade,
@@ -979,9 +1025,9 @@ pushed or release created in this validation.
 - Fork working tree: `/home/dev/work/Tracearr`
 - Fork branch: `develop`
 - Source repository checkout: `/tmp/Tracearr`
-- Source branch/SHA inspected: `main` at `615ff237c`
-- Last shared upstream commit found during inspection: `9c2277bbb` (before merge)
-- Latest upstream commit merged into the current working tree: `615ff237c`
+- Source branch/SHA inspected: `main` at `99efdb9a6`
+- Last shared upstream commit found during inspection: `615ff237c` (before merge)
+- Latest upstream commit merged into the current working tree: `99efdb9a6`
 - Temporary comparison ref used locally: `source-tmp/main`
 
 Useful commands for re-checking this later:

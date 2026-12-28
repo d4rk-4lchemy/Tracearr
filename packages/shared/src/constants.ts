@@ -244,7 +244,7 @@ export const REDIS_KEYS = {
     return `${_redisPrefix}tracearr:library:shelves`;
   },
   get REQUESTS_ANALYTICS() {
-    return `${_redisPrefix}tracearr:requests:analytics`;
+    return `${_redisPrefix}tracearr:requests:analytics:v2`;
   },
   get LIBRARY_GENRES() {
     return `${_redisPrefix}tracearr:library:genres`;
@@ -258,7 +258,7 @@ export const REDIS_KEYS = {
   // Watched-filtered ordered candidate list shared by /catalog and
   // /catalog/letters (see getWatchedCandidates in catalog.ts)
   get LIBRARY_CATALOG_WATCHED() {
-    return `${_redisPrefix}tracearr:library:catalog-watched:v2`;
+    return `${_redisPrefix}tracearr:library:catalog-watched:v3`;
   },
   // Catalog COUNT + total file size per filter set - O(catalog) to compute,
   // so it must never run once per scroll page
@@ -277,6 +277,10 @@ export const REDIS_KEYS = {
   // Library sync state
   LIBRARY_SYNC_LAST: (serverId: string, libraryId: string) =>
     `${_redisPrefix}tracearr:library:sync:last:${serverId}:${libraryId}`,
+  // When the last sync of the library finished. LIBRARY_SYNC_LAST is where the next one picks up,
+  // which is from before this one started
+  LIBRARY_SYNC_FINISHED_AT: (serverId: string, libraryId: string) =>
+    `${_redisPrefix}tracearr:library:sync:finished:${serverId}:${libraryId}`,
   LIBRARY_SYNC_COUNT: (serverId: string, libraryId: string) =>
     `${_redisPrefix}tracearr:library:sync:count:${serverId}:${libraryId}`,
   // tofa's change revision the last sync read up to; its incremental sync lists changes after it
@@ -285,6 +289,11 @@ export const REDIS_KEYS = {
   // A library change arrived while a sync of the server ran; holds the delay of the sync it earns
   LIBRARY_SYNC_CHANGED_DURING_RUN: (serverId: string) =>
     `${_redisPrefix}tracearr:library:sync:changed-during-run:${serverId}`,
+  // Show key last: a rating key may contain a colon
+  MEDIA_HOLD: (serverId: string, automationId: string, showKey: string) =>
+    `${_redisPrefix}tracearr:library:media-hold:${serverId}:${automationId}:${showKey}`,
+  MEDIA_HOLD_CLAIM: (serverId: string, automationId: string, showKey: string) =>
+    `${_redisPrefix}tracearr:library:media-hold-claim:${serverId}:${automationId}:${showKey}`,
   // A server was just added and its first sync is not queued yet
   LIBRARY_FIRST_SYNC_OWED: (serverId: string) =>
     `${_redisPrefix}tracearr:library:sync:first-sync-owed:${serverId}`,
@@ -304,6 +313,12 @@ export const REDIS_KEYS = {
   // Accepted structural shortfall from the last full scan - see COUNT_MISMATCH_* in librarySync.ts
   LIBRARY_SYNC_SHORTFALL: (serverId: string, libraryId: string) =>
     `${_redisPrefix}tracearr:library:sync:shortfall:${serverId}:${libraryId}`,
+  // The server's counts and ours at each level of the library when a sync last settled them
+  LIBRARY_SYNC_SETTLED_COUNTS: (serverId: string, libraryId: string) =>
+    `${_redisPrefix}tracearr:library:sync:settled-counts:${serverId}:${libraryId}`,
+  // Set while a sync should not list every key of the library again to settle a difference in counts
+  LIBRARY_SYNC_KEYS_LISTED: (serverId: string, libraryId: string) =>
+    `${_redisPrefix}tracearr:library:sync:keys-listed:${serverId}:${libraryId}`,
   // Shape of the listing query the last full scan used - see LIBRARY_SCAN_VERSION in librarySync.ts
   LIBRARY_SYNC_SCAN_VERSION: (serverId: string, libraryId: string) =>
     `${_redisPrefix}tracearr:library:sync:scanversion:${serverId}:${libraryId}`,
@@ -326,6 +341,10 @@ export const REDIS_KEYS = {
   IMAGE_CACHE_DISK_LIMITED: `${_redisPrefix}tracearr:image-cache:disk-limited`,
   // Global, not per-server: the cache directory is one path for the whole process.
   IMAGE_CACHE_NOT_PERSISTING: `${_redisPrefix}tracearr:image-cache:not-persisting`,
+  // The full map download: held while one runs, the outcome of the last try, and the bytes loaded
+  BASEMAP_DOWNLOAD_LOCK: `${_redisPrefix}tracearr:basemap:lock`,
+  BASEMAP_DOWNLOAD_STATE: `${_redisPrefix}tracearr:basemap:state`,
+  BASEMAP_DOWNLOAD_USAGE: `${_redisPrefix}tracearr:basemap:usage`,
   // Auth tokens
   PLEX_TEMP_TOKEN: (token: string) => `${_redisPrefix}tracearr:plex_temp:${token}`,
   PLEX_PIN: (handle: string) => `${_redisPrefix}tracearr:plex_pin:${handle}`,
@@ -393,7 +412,7 @@ export const REDIS_KEYS = {
   // cagg) and the keyset predicate reads MAX()/BOOL_OR(), so it can only run
   // after the group - paging it directly would re-aggregate everything per page.
   PUBLIC_WATCHED_MEDIA: (cacheKey: string) =>
-    `${_redisPrefix}tracearr:public:watched-media:v1:${cacheKey}`,
+    `${_redisPrefix}tracearr:public:watched-media:v2:${cacheKey}`,
 };
 
 // Cache TTLs in seconds
@@ -927,18 +946,65 @@ export const SERVER_TYPE_BRAND_COLORS: Record<ServerType, string> = {
   dispatcharr: '#14B8A6',
 };
 
-/** Pick best color for a server given its type and colors already used by other servers */
+/** Two server colors nearer than this (OKLab distance x 100) look alike; the palette's closest pair is 12.1 apart. */
+const SIMILAR_COLOR_DISTANCE = 12;
+
+function oklab(hex: string): [number, number, number] {
+  const channel = (start: number) => {
+    const value = parseInt(hex.slice(start, start + 2), 16) / 255;
+    return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+  };
+  const r = channel(1);
+  const g = channel(3);
+  const b = channel(5);
+  const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
+  const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
+  const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+  return [
+    0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s,
+    1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s,
+    0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s,
+  ];
+}
+
+function colorDistance(a: string, b: string): number {
+  const [l1, a1, b1] = oklab(a);
+  const [l2, a2, b2] = oklab(b);
+  return Math.hypot(l1 - l2, a1 - a2, b1 - b2) * 100;
+}
+
+/**
+ * Pick a color for a server given its type and the colors other servers have: its brand color
+ * or the first palette color unlike any in use, then the palette color used least.
+ */
 export function pickServerColor(
   type: ServerType,
   usedColors: (string | null | undefined)[]
 ): string {
-  const used = new Set(usedColors.flatMap((c) => (c ? [c.toLowerCase()] : [])));
+  const used = usedColors.filter((color): color is string => !!color);
   const brand = SERVER_TYPE_BRAND_COLORS[type];
-  if (!used.has(brand.toLowerCase())) return brand;
-  for (const preset of SERVER_COLOR_PALETTE) {
-    if (!used.has(preset.hex.toLowerCase())) return preset.hex;
+  const candidates = new Set([brand, ...SERVER_COLOR_PALETTE.map((preset) => preset.hex)]);
+
+  const uses = new Map([...candidates].map((color) => [color, 0]));
+  const alike = new Set<string>();
+  for (const color of used) {
+    let nearest = brand;
+    let nearestDistance = Infinity;
+    for (const candidate of candidates) {
+      const distance = colorDistance(color, candidate);
+      if (distance < SIMILAR_COLOR_DISTANCE) alike.add(candidate);
+      if (distance < nearestDistance) {
+        nearest = candidate;
+        nearestDistance = distance;
+      }
+    }
+    uses.set(nearest, (uses.get(nearest) ?? 0) + 1);
   }
-  return brand; // all taken, duplicate is fine
+
+  const free = [...candidates].find((color) => !alike.has(color));
+  if (free) return free;
+  const fewest = Math.min(...uses.values());
+  return [...candidates].find((color) => uses.get(color) === fewest) ?? brand;
 }
 
 // Time constants in milliseconds (avoid magic numbers)
@@ -980,9 +1046,12 @@ export function liveStatsRetentionSeconds(windowSeconds: number): number {
   return windowSeconds + SERVER_STATS_CONFIG.NOW_DELAY_SECONDS + 10;
 }
 
-// Plex and the Dispatcharr Metrics plugin expose server-wide byte counters.
-// Rows are sparse - an absent interval moved no bytes, so a point count is
-// not a time window.
+/** How long the last reading of a server is still shown, marked as stale, after it stops being live */
+export const LIVE_STATS_STALE_SECONDS = 15;
+
+// Plex, Silo and Dispatcharr Metrics; the others expose no count of the bytes they stream.
+// Rows are per-second and sparse - an absent second moved no bytes, so a
+// point count is not a time window.
 export const BANDWIDTH_STATS_CONFIG = {
   TIMESPAN_PARAM: 6,
   WINDOW_SECONDS: 120,

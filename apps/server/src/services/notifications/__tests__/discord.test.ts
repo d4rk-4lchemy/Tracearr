@@ -12,7 +12,7 @@ vi.mock('../mediaLinks.js', () => ({
 
 import { createMockActiveSession } from '../../../test/fixtures.js';
 import { discordType, fitEmbed, type DiscordEmbed } from '../destinations/discord.js';
-import { KIDS, mediaUpgraded, session, violation } from './fixtures.js';
+import { KIDS, mediaUpgraded, mergedEpisodesAdded, session, violation } from './fixtures.js';
 import type { NotificationEvent } from '../events.js';
 import type { RenderContext } from '../destinations/types.js';
 
@@ -50,16 +50,31 @@ describe('discordType.render', () => {
 
     expect(embed.title).toBe('Stream Started');
     expect(embed.color).toBe(0x3498db);
-    expect(fieldNames(embed)).toEqual([
-      'User',
-      'Media',
-      'Episode',
-      'Playback',
-      'Location',
-      'Player',
-    ]);
+    expect(fieldNames(embed)).toEqual(['User', 'Media', 'Year', 'Playback', 'Location', 'Player']);
     expect(embed.fields?.[3]?.value).toBe('Direct Play');
     expect(embed.fields?.[4]?.value).toBe('New York, US');
+  });
+
+  it('names an episode after its show, and only an episode', async () => {
+    const episode = createMockActiveSession({
+      mediaType: 'episode',
+      grandparentTitle: 'Friends',
+      mediaTitle: 'The Pilot',
+      seasonNumber: 1,
+      episodeNumber: 1,
+    });
+    const fields = async (payload: typeof episode) =>
+      (await render({ type: 'session_started', payload })).fields?.slice(1, 3);
+
+    expect(await fields(episode)).toEqual([
+      { name: 'Media', value: 'Friends', inline: true },
+      { name: 'Episode', value: 'S01 E01 · The Pilot', inline: true },
+    ]);
+    expect((await fields(session))?.[1]).toEqual({
+      name: 'Year',
+      value: String(session.year),
+      inline: true,
+    });
   });
 
   it('adds a Profile field after User for a non-main profile', async () => {
@@ -72,7 +87,7 @@ describe('discordType.render', () => {
       'User',
       'Profile',
       'Media',
-      'Episode',
+      'Year',
       'Playback',
       'Location',
       'Player',
@@ -115,7 +130,7 @@ describe('discordType.render', () => {
 
     expect(embed.title).toBe('Stream Ended');
     expect(embed.color).toBe(0x95a5a6);
-    expect(fieldNames(embed)).toEqual(['User', 'Media', 'Episode', 'Duration']);
+    expect(fieldNames(embed)).toEqual(['User', 'Media', 'Year', 'Duration']);
     expect(embed.fields?.[3]?.value).toBe('1h 2m');
   });
 
@@ -409,6 +424,12 @@ describe('discordType media embeds', () => {
       { name: 'Server', value: 'Guardian', inline: true },
       { name: 'Year', value: '2025', inline: true },
     ]);
+  });
+
+  it('lists the episode numbers of a merged batch under the season headline', async () => {
+    const { embed } = await discordType.render(mergedEpisodesAdded, config, systemCtx);
+
+    expect(embed.description).toBe('6 episodes added: E05-E10');
   });
 
   it('renders every link it was given, and titles the embed with the first', async () => {

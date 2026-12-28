@@ -5736,11 +5736,25 @@
                     "distinct_episodes_watched": {
                       "type": "integer",
                       "nullable": true
+                    },
+                    "finished": {
+                      "type": "boolean"
+                    },
+                    "episodes_finished": {
+                      "type": "integer",
+                      "nullable": true
+                    },
+                    "episodes_available": {
+                      "type": "integer",
+                      "nullable": true
                     }
                   },
                   "required": [
                     "completion_pct",
                     "distinct_episodes_watched",
+                    "episodes_available",
+                    "episodes_finished",
+                    "finished",
                     "last_watched_day",
                     "plays",
                     "user",

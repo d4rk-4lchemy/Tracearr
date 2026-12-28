@@ -2,9 +2,9 @@
 
 # Must match packageManager in package.json.
 # renovate: datasource=npm depName=pnpm versioning=npm
-ARG PNPM_VERSION=12.26.0
+ARG PNPM_VERSION=12.30.1
 
-FROM node:26-alpine3.24@sha256:5ad993aa6dbdfde1ee44f2e9d3cfba127e9985815965d4269b7ade77b54a8392 AS pnpm
+FROM node:26-alpine3.24@sha256:dd6f241b9c59c6b93629e3b597f4581a834bce342b9834a68cd6cb264abe113f AS pnpm
 
 # pnpm's install script is what puts its native binary in place. corepack never runs it,
 # and npm 12 blocks it unless allowed, so both leave pnpm's shebang-less fallback shim instead.
@@ -28,17 +28,9 @@ COPY packages/test-utils/package.json ./packages/test-utils/
 # Install dependencies
 RUN pnpm install --frozen-lockfile
 
-# Copy source code. data/ only goes into the runner, so it stays out of this layer and its cache.
-# Include the workflow-prefetched basemap; plain builds generate it below when absent.
+# Verify the workflow-prefetched map against the pin and fetch it for plain builds.
 COPY . .
-
-# The basemap is generated rather than committed. Reuse a prepared build-context
-# copy (for example from the GHCR workflow), or fetch it for a plain Docker build.
-ARG BASEMAP_BUILD
-ARG BASEMAP_MAXZOOM
-RUN if [ ! -s data/basemap.pmtiles ]; then \
-      apk add --no-cache curl && scripts/fetch-basemap.sh; \
-    fi
+RUN apk add --no-cache curl && scripts/fetch-basemap.sh
 
 # Build only production packages (excludes test-utils)
 RUN pnpm turbo run build --filter=@tracearr/shared --filter=@tracearr/server --filter=@tracearr/web
@@ -54,7 +46,7 @@ COPY packages/emails/package.json ./packages/emails/
 RUN pnpm install --prod --frozen-lockfile --ignore-scripts --filter @tracearr/server...
 
 # Production stage
-FROM node:26-alpine3.24@sha256:5ad993aa6dbdfde1ee44f2e9d3cfba127e9985815965d4269b7ade77b54a8392 AS runner
+FROM node:26-alpine3.24@sha256:dd6f241b9c59c6b93629e3b597f4581a834bce342b9834a68cd6cb264abe113f AS runner
 
 # Nothing runs npm at runtime.
 RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx
@@ -65,7 +57,7 @@ RUN apk upgrade --no-cache && apk add --no-cache postgresql-client
 # trails upstream, so this takes Tailscale's static build at the same pin as
 # Dockerfile.supervised.
 # renovate: datasource=deb depName=tailscale
-ARG TAILSCALE_VERSION=1.106.4
+ARG TAILSCALE_VERSION=1.106.6
 ARG TARGETARCH
 RUN wget -qO /tmp/tailscale.tgz "https://pkgs.tailscale.com/stable/tailscale_${TAILSCALE_VERSION}_${TARGETARCH}.tgz" \
     && tar -xzf /tmp/tailscale.tgz -C /tmp \
@@ -162,7 +154,7 @@ HEALTHCHECK --interval=30s --timeout=10s --start-period=5s --retries=3 \
 LABEL org.opencontainers.image.source="https://github.com/d4rk-4lchemy/Tracearr" \
       org.opencontainers.image.url="https://github.com/d4rk-4lchemy/Tracearr" \
       org.opencontainers.image.title="Tracearr" \
-      org.opencontainers.image.description="Streaming access manager for Plex, Jellyfin, and Emby" \
+      org.opencontainers.image.description="Streaming access manager for Plex, Jellyfin, Emby, tofa, Silo, and Dispatcharr" \
       org.opencontainers.image.vendor="d4rk-4lchemy" \
       org.opencontainers.image.licenses="AGPL-3.0" \
       org.opencontainers.image.version="${APP_VERSION}" \

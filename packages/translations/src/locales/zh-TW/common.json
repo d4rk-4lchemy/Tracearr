@@ -56,7 +56,8 @@
     "connected": "已連接",
     "saving": "正在儲存……",
     "dismissing": "忽略……",
-    "acknowledging": "正在確認……"
+    "acknowledging": "正在確認……",
+    "unreachable": ""
   },
   "playback": {
     "playing": "",
@@ -92,7 +93,8 @@
   },
   "time": {
     "today": "",
-    "allTime": "所有時間"
+    "allTime": "所有時間",
+    "ago": ""
   },
   "periods": {
     "last7Days": "",
@@ -113,6 +115,7 @@
     "platform": "",
     "location": "",
     "local": "",
+    "moreInfo": "",
     "ipAddress": "",
     "quality": "品質",
     "status": "狀態",
@@ -159,6 +162,7 @@
     "playback": "",
     "plays": "",
     "weekOf": "",
+    "soFar": "",
     "viewers": "",
     "watchHours": "",
     "completion": "",
@@ -176,7 +180,9 @@
     "selectRow": "選擇行",
     "pageOf": "",
     "pagination": "",
-    "goToPage": ""
+    "goToPage": "",
+    "sortedAscending": "",
+    "sortedDescending": ""
   },
   "filters": {
     "clearAll": "",
@@ -220,7 +226,7 @@
   },
   "count": {
     "user_other": "{{count}} 個使用者",
-    "session_other": "{{count}} 個會話",
+    "session_other": "{{count, number}} 個會話",
     "download_other": "",
     "stream_other": "{{count}} 個串流",
     "server_other": "{{count}} 個伺服器",
@@ -255,6 +261,7 @@
     "noSessionsFound": "未找到會話",
     "noUserData": "",
     "noPlayData": "",
+    "nothingPlayedInRange": "",
     "noLocationData": ""
   },
   "confirmations": {
