@@ -6,6 +6,7 @@ import type {
   PushSwitch,
   TriggerType,
 } from '@tracearr/shared';
+import { ADVISORY_LOCKS } from '../db/advisoryLocks.js';
 import { db, type Executor } from '../db/client.js';
 import {
   automations,
@@ -33,8 +34,7 @@ import { listDestinations, publishDestinationsChanged } from './notifications/de
 
 const logger = createLogger('push-switches');
 
-/** Distinct from the boot migrations' 875_100_003 to 875_100_006. */
-const LOCK_KEY = 875_100_007;
+const LOCK_KEY = ADVISORY_LOCKS.pushDelivery;
 
 /**
  * The switch each trigger's push answers to; null where no switch does. Follows
@@ -48,6 +48,7 @@ const TRIGGER_PREFERENCE = {
   'session.transcode_changed': 'onViolationDetected',
   'session.paused': 'onViolationDetected',
   'session.held_for': 'onViolationDetected',
+  'session.played_for': 'onViolationDetected',
   'session.watched': 'onViolationDetected',
   'account.inactive_for': 'onViolationDetected',
   'account.new_device': 'onNewDevice',

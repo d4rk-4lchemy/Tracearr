@@ -151,7 +151,16 @@
     "resources": {
       "system": "",
       "perServer": "",
-      "average": ""
+      "programOnly": "",
+      "windowAverage": "",
+      "notReported": "",
+      "tokenRejected": "",
+      "noTraffic": "",
+      "needsPlugin": "",
+      "pluginProblem": "",
+      "lastReading": "",
+      "average": "",
+      "total": ""
     },
     "unknownLocation": "",
     "unknownQuality": "",
@@ -477,7 +486,6 @@
     "overview": {
       "lastUpdated": "Laatst bijgewerkt:",
       "totalItems": "Totaal aantal artikelen",
-      "shows": "series",
       "added": "Toegevoegd",
       "libraryGrowth": "Bibliotheek groei",
       "failedToLoad": "Laden van bibliotheekstatistieken mislukt",
@@ -523,14 +531,15 @@
         "noMusic": {
           "title": "",
           "description": ""
-        }
+        },
+        "inOther": ""
       },
       "resolution": {
-        "tooltip": "",
-        "empty": "",
         "itemCount_one": "",
         "itemCount_other": ""
-      }
+      },
+      "shareNote": "",
+      "openFullSize": ""
     },
     "storage": {
       "totalStorage": "Totale opslag",
@@ -554,7 +563,6 @@
       "duplicatesTitle": "Duplicaten",
       "duplicatesSubtitle": "",
       "growthPreChangeover": "gebaseerd op de geschiedenis van voor de update",
-      "loadingDuplicates": "Dubbele resultaten worden geladen...",
       "duplicatesFailed": "Het laden van duplicaten is mislukt",
       "noDuplicatesTitle": "Geen duplicaten gevonden",
       "noDuplicatesDesc": "Er zijn geen titels gevonden met meer dan een fysiek bestand.",
@@ -626,13 +634,15 @@
         "versions": "",
         "label": ""
       },
+      "shrinkPerMonth": "",
       "groupCount_one": "",
       "groupCount_other": "",
       "itemCount_one": "",
-      "itemCount_other": ""
+      "itemCount_other": "",
+      "predictedIn_one": "",
+      "predictedIn_other": ""
     },
     "watch": {
-      "watched": "Bekeken",
       "totalWatchTime": "Totale kijktijd",
       "completed": "Voltooid",
       "peakHour": "Piek uur",
@@ -663,8 +673,8 @@
           "description": ""
         }
       },
-      "percentWatchedValue": "",
-      "avgPerItemValue": "",
+      "playedOfValue": "",
+      "avgPlaysPerItemValue": "",
       "top": {
         "movies": {
           "empty": {
@@ -763,11 +773,7 @@
         "titles_other": ""
       },
       "monthly": {
-        "watchCount": "",
-        "empty": {
-          "title": "",
-          "description": ""
-        }
+        "watchCount": ""
       },
       "growth": {
         "empty": {
@@ -776,28 +782,25 @@
         }
       },
       "hourly": {
-        "watches": "",
-        "empty": {
-          "title": "",
-          "description": ""
-        }
+        "watches": ""
       },
       "completion": {
         "inProgress": "",
-        "notStarted": "",
+        "notPlayedInRange": "",
         "empty": {
-          "title": "",
-          "description": ""
-        },
-        "tooltip_one": "",
-        "tooltip_other": ""
+          "title": ""
+        }
       },
+      "ownScale": "",
       "watchesValue_one": "",
       "watchesValue_other": ""
     }
   },
   "activity": {
     "playsOverTime": "Weergaven over tijd",
+    "hoursOverTime": "",
+    "totalHours": "",
+    "perPlay": "",
     "concurrentStreams": "Gelijktijdige streams",
     "engagementBreakdown": "Overzicht betrokkenheid",
     "howUsersEngage": "Hoe gebruikers met inhoud omgaan",
@@ -1049,7 +1052,7 @@
       "message_client": {
         "label": "Bericht client",
         "description": "Stuur een bericht naar de mediaspeler",
-        "hint": "Alleen Jellyfin en Emby. Plex ondersteunt alleen berichten bij het stoppen van een stream.",
+        "hint": "Alleen Jellyfin, Emby en Silo. Een Silo-speler zonder liveverbinding met Silo ontvangt het bericht niet. Plex en tofa tonen alleen een bericht bij het stoppen van een stream.",
         "fields": {
           "target": {
             "description": "Welke sessies berichten te sturen"
@@ -1277,9 +1280,18 @@
         "current": "",
         "total": ""
       },
+      "playedFor": {
+        "prefix": "",
+        "unit": "",
+        "pauseResets": ""
+      },
       "inactiveFor": {
         "prefix": "",
         "daysLabel": "",
+        "unit": ""
+      },
+      "mediaAdded": {
+        "prefix": "",
         "unit": ""
       },
       "rows": {
@@ -1378,12 +1390,16 @@
         "sessionPaused": "een stream is gepauzeerd",
         "sessionHeldFor": "een stream is gepauzeerd voor {{duration}}",
         "sessionHeldForTotal": "een stream is in totaal gepauzeerd voor {{duration}}",
+        "sessionPlayedFor": "",
+        "sessionPlayedForReset": "",
         "sessionWatched": "",
         "accountInactiveFor": "een account is inactief voor {{duration}}",
         "accountNewDevice": "",
         "accountTrustChanged": "",
         "accountMediaDownloaded": "",
         "mediaAdded": "media is toegevoegd",
+        "mediaAddedNoWait": "",
+        "mediaAddedWait": "",
         "mediaUpgraded": "media is geüpgraded",
         "serverDown": "een server gaat uit",
         "serverUp": "een server komt terug",
@@ -2014,6 +2030,11 @@
         "description": "",
         "keywords": ""
       },
+      "stop-continuous-play": {
+        "name": "",
+        "description": "",
+        "keywords": ""
+      },
       "media-added": {
         "name": "",
         "description": "",
@@ -2144,6 +2165,11 @@
           "synonyms": ""
         },
         "sessionHeldFor": {
+          "label": "",
+          "description": "",
+          "synonyms": ""
+        },
+        "sessionPlayedFor": {
           "label": "",
           "description": "",
           "synonyms": ""
@@ -2425,7 +2451,10 @@
     "interruptionDescription": "Een of meerdere achtergronddiensten zijn niet meer beschikbaar. De pagina ververst automatisch wanneer de verbinding is hesteld.",
     "unreachable": "De Tracearr server is momenteel niet bereikbaar. Live updates zijn gepauzeerd en worden vanzelf hervat.",
     "restoreTitle": "Herstellen van back-up...",
+    "restoreDuration": "",
     "restoreFailed": "Terugzetten niet gelukt",
+    "restoreDataUnchanged": "",
+    "restoreRecovering": "",
     "restorePhase": {
       "validating": "Backup valideren",
       "creating_restore_point": "Een herstelpunt maken",
@@ -2469,6 +2498,7 @@
     "lastSeen": "",
     "areaName": "",
     "areaPlaces": "",
+    "onlyServer": "",
     "noneInView": "",
     "showAll": "",
     "streamCount_one": "",
@@ -2484,12 +2514,14 @@
   },
   "devices": {
     "analyzedSessions": "Geanalyseerde sessies",
+    "analyzedSessionsScope": "",
     "directPlayRate": "Percentage direct afspelen",
     "videoAndAudio": "",
     "uniqueDevices": "Unieke apparaten",
     "uniqueCodecs": "Unieke Codecs",
     "deviceHealth": "Gezondheid apparaat",
     "deviceHealthDesc": "Directe afspeelsnelheid per apparaattype",
+    "deviceHealthOrder": "",
     "transcodeHotspots": "Transcodeer Hotspots",
     "transcodeHotspotsDesc": "Combinaties veroorzaken de meeste transcodes",
     "deviceAndCodec": "Apparaat + Codec",
@@ -2498,13 +2530,16 @@
     "noTranscodeHotspots": "Geen transcodeer hotspots",
     "compatibilityMatrix": "Compatibiliteit matrix",
     "compatibilityMatrixDesc": "Percentage direct afspelen per apparaat en videocodec. Gesorteerd op aantal sessies.",
+    "compatibilityMatrixServers": "",
     "noDeviceDataPeriod": "Geen apparaatgegevens in deze periode",
     "legend": "Legenda:",
     "directPlayHigh": "Code.org 80% Direct",
     "directPlayMid": "",
     "directPlayLow": "",
-    "analyzedSessionsTooltip_one": "",
-    "analyzedSessionsTooltip_other": "Sessies in apparaat- + codeccombinaties met ten minste {{count}} sessies en een bekende codec. Zeldzame combinaties en sessies zonder codec-informatie worden niet meegeteld."
+    "transcodedOf_one": "",
+    "transcodedOf_other": "",
+    "compatibilityMatrixMinimum_one": "",
+    "compatibilityMatrixMinimum_other": ""
   },
   "downloads": {
     "dataDownloaded": "",
@@ -2523,15 +2558,36 @@
   "statsBandwidth": {
     "dataTransferred": "Gegevens overgedragen",
     "avgBitrate": "Gem. bitrate",
-    "avgBitrateMbps": "Gem. bitrate (Mbps)",
     "peakBitrate": "Piek: {{value}} Mbps",
     "totalWatchTime": "Totale kijktijd",
     "uniqueUsers": "Unieke gebruikers",
-    "dailyUsage": "Dagelijks bandbreedte gebruik",
-    "dailyUsageDesc": "Gemiddelde bitrate en aantal sessies na verloop van tijd",
+    "dailyUsage": "Bandbreedtegebruik",
+    "usageView": "",
+    "usageData": "",
+    "usageAverage": "",
+    "usageByWeek": "",
+    "usageByMonth": "",
+    "sessionsPerDay": "",
+    "sessionsPerWeek": "",
+    "sessionsPerMonth": "",
+    "listPeriod": "",
+    "wholeRange": "",
+    "serverPeak": "",
+    "serverPeaks": "",
+    "chooseServer": "",
     "noData": "Geen bandbreedte-data beschikbaar",
     "topPeopleTitle": "",
-    "topPeopleCaption": ""
+    "topPeopleCaption": "",
+    "peakCombined": "",
+    "peakCombinedDesc": "",
+    "hoursByBitrate": "",
+    "streamScope": "",
+    "remoteStreams": "",
+    "allStreams": "",
+    "shareOfStreaming": "",
+    "bandRange": "",
+    "streamsAtPeak_one": "",
+    "streamsAtPeak_other": ""
   },
   "statsUsers": {
     "noActivity": "Nog geen activiteit",
@@ -2731,8 +2787,8 @@
         "title": ""
       },
       "chart": {
-        "itemCount_one": "{{count}} titel",
-        "itemCount_other": "{{count}} titels"
+        "itemCount_one": "{{count, number}} titel",
+        "itemCount_other": "{{count, number}} titels"
       },
       "table": {
         "title": "Genre indeling",
@@ -2806,7 +2862,7 @@
           "caption": "hervatting van de sessieketens, korte sessies uitgezonderd"
         },
         "watchTime": {
-          "detail": "+{{hours}} uren in de afgelopen 30 dagen"
+          "detail": "+{{hours, number}} uren in de afgelopen 30 dagen"
         },
         "viewers": {
           "label": "Kijkers",
@@ -2975,9 +3031,9 @@
           "watch_time": "Kijktijd",
           "viewers": "Kijkers"
         },
-        "count": "{{loaded}} van {{total}} titels · {{size}}",
-        "countTotal_one": "{{count}} titel · {{size}}",
-        "countTotal_other": "{{count}} titels · {{size}}"
+        "count": "{{loaded, number}} van {{total, number}} titels · {{size}}",
+        "countTotal_one": "{{count, number}} titel · {{size}}",
+        "countTotal_other": "{{count, number}} titels · {{size}}"
       },
       "scrubber": {
         "label": "Spring naar letter",

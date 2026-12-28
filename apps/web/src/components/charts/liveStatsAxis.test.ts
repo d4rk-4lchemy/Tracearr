@@ -1,6 +1,10 @@
 import { describe, it, expect } from 'vitest';
 import {
+  bitrateAxisMax,
   liveStatsExtremes,
+  percentAxisMax,
+  silentSpells,
+  sparkPoints,
   withGaps,
   zeroFillSeconds,
   LIVE_STATS_WINDOW_MS,
@@ -83,7 +87,45 @@ describe('zeroFillSeconds', () => {
     expect(result[0]).toEqual(at(10, 500));
   });
 
+  it('leaves a gap where the server was silent, since nothing is known about those seconds', () => {
+    const silent = silentSpells(
+      [1, 2, 6, 7].map((at) => ({ at })),
+      3
+    );
+    expect(silent).toEqual([[2, 6]]);
+
+    const result = zeroFillSeconds([at(1, 500), at(8, 900)], 120, silent);
+
+    expect(result.map(([, y]) => y)).toEqual([500, 0, null, null, null, 0, 0, 900]);
+  });
+
   it('returns empty for empty input', () => {
     expect(zeroFillSeconds([], 120)).toEqual([]);
+  });
+});
+
+describe('sparkPoints', () => {
+  it('places samples in the window behind now and breaks the line at a gap', () => {
+    const samples = [
+      { at: 860, y: 1 },
+      { at: 880, y: 2 },
+      { at: 940, y: 3 },
+      { at: 1000, y: 4 },
+    ];
+
+    // The window ends 6 s behind now, and 860 is outside it
+    expect(sparkPoints(samples, (sample) => sample.y, 1006, 30)).toEqual({
+      values: [2, null, 3, null, 4],
+      xs: [0, 0, 0.5, 0.5, 1],
+    });
+  });
+});
+
+describe('column scales', () => {
+  it('rounds up so the scale holds while values move a little', () => {
+    expect([0, 1.2, 4, 12, 18, 41].map(percentAxisMax)).toEqual([2, 2, 6, 20, 20, 50]);
+    expect([0, 3e5, 4.1e6, 24e6, 26e6, 1.4e9].map(bitrateAxisMax)).toEqual([
+      1e6, 1e6, 5e6, 50e6, 50e6, 2e9,
+    ]);
   });
 });

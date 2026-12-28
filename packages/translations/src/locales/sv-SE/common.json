@@ -56,7 +56,8 @@
     "connected": "Ansluten",
     "saving": "Sparar...",
     "dismissing": "Avfärdar ...",
-    "acknowledging": "Bekräftar..."
+    "acknowledging": "Bekräftar...",
+    "unreachable": ""
   },
   "playback": {
     "playing": "Spelar",
@@ -92,7 +93,8 @@
   },
   "time": {
     "today": "Idag",
-    "allTime": "Hela tiden"
+    "allTime": "Hela tiden",
+    "ago": ""
   },
   "periods": {
     "last7Days": "Senaste 7 dagarna",
@@ -113,6 +115,7 @@
     "platform": "Plattform",
     "location": "Plats",
     "local": "",
+    "moreInfo": "",
     "ipAddress": "IP-adress",
     "quality": "Kvalitet",
     "status": "",
@@ -159,6 +162,7 @@
     "playback": "",
     "plays": "",
     "weekOf": "",
+    "soFar": "",
     "viewers": "",
     "watchHours": "",
     "completion": "",
@@ -176,7 +180,9 @@
     "selectRow": "Välj rad",
     "pageOf": "",
     "pagination": "",
-    "goToPage": ""
+    "goToPage": "",
+    "sortedAscending": "",
+    "sortedDescending": ""
   },
   "filters": {
     "clearAll": "",
@@ -222,7 +228,7 @@
     "user_one": "{{count}} användare",
     "user_other": "{{count}} användare",
     "session_one": "",
-    "session_other": "{{count}} sessioner",
+    "session_other": "{{count, number}} sessioner",
     "download_one": "",
     "download_other": "",
     "stream_one": "{{count}} ström",
@@ -275,6 +281,7 @@
     "noSessionsFound": "Inga sessioner hittades",
     "noUserData": "Inga användardata tillgängliga",
     "noPlayData": "",
+    "nothingPlayedInRange": "",
     "noLocationData": ""
   },
   "confirmations": {

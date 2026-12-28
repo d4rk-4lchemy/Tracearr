@@ -6,6 +6,7 @@ import { drizzle, type NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { migrate } from 'drizzle-orm/node-postgres/migrator';
 import { sql } from 'drizzle-orm';
 import pg from 'pg';
+import { databaseUrl, KEEP_ALIVE } from './connection.js';
 import * as schema from './schema.js';
 
 const { Pool } = pg;
@@ -17,28 +18,10 @@ if (!process.env.DATABASE_URL) {
 // Set by the connection budget service; survives recreatePool()
 let poolMaxOverride: number | null = null;
 
-/**
- * Vitest forks can evaluate application modules before their setupFiles run.
- * Resolve the per-worker test database here, at pool creation time, so those
- * early imports cannot bind the app client to the shared base database.
- */
-function resolveDatabaseUrl(): string {
-  const baseUrl = process.env.DATABASE_URL!;
-  const runToken = process.env.TRACEARR_TEST_RUN_TOKEN;
-  const poolId = Number(process.env.VITEST_POOL_ID);
-
-  if (!runToken || !/^[a-z0-9]+$/.test(runToken) || !Number.isInteger(poolId) || poolId < 1) {
-    return baseUrl;
-  }
-
-  const url = new URL(baseUrl);
-  url.pathname = `/tracearr_test_r${runToken}_w${poolId}`;
-  return url.toString();
-}
-
 function createPool(): pg.Pool {
   const p = new Pool({
-    connectionString: resolveDatabaseUrl(),
+    connectionString: databaseUrl(),
+    ...KEEP_ALIVE,
     max: poolMaxOverride ?? (Number(process.env.DATABASE_POOL_MAX) || 50),
     // A fresh backend loads every sessions chunk's indexes before it can plan, ~0.1-0.5 s
     // on a long history, so the steady-state pair stays open and only bursts above it close.
@@ -53,10 +36,15 @@ function createPool(): pg.Pool {
     options: '-c jit=off -c plan_cache_mode=force_custom_plan',
   });
 
-  // Log pool errors for debugging
-  p.on('error', (err) => {
-    console.error('[DB Pool Error]', err.message);
+  // The pool listens on idle connections only. One that is lost between two statements of a
+  // transaction would end the process; the next statement rejects to its caller either way.
+  p.on('connect', (client) => {
+    client.on('error', (err) => {
+      console.error('[DB Connection Error]', err.message);
+    });
   });
+  // Without this the pool passes on what its idle connections report, with the same result
+  p.on('error', () => undefined);
 
   return p;
 }
@@ -70,7 +58,7 @@ function createPool(): pg.Pool {
  * `context` names the owner in the log line.
  */
 export function createRawPgClient(context: string): pg.Client {
-  const client = new pg.Client({ connectionString: resolveDatabaseUrl() });
+  const client = new pg.Client({ connectionString: databaseUrl(), ...KEEP_ALIVE });
   client.on('error', (err) => {
     console.error(`[DB Client Error] (${context})`, err.message);
   });

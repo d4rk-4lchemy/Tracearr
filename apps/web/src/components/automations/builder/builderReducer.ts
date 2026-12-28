@@ -7,6 +7,8 @@ import type { Dispatch } from 'react';
 import {
   contextOf,
   fieldsAvailableFor,
+  mediaAddedWaitMinutes,
+  MEDIA_ADDED_WAIT_MAX_MINUTES,
   type Action,
   type ActionType,
   type Automation,
@@ -50,11 +52,13 @@ export interface BuilderState {
   dirty: boolean;
 }
 
-/** Only the two parameterised triggers carry anything; a patch names one part of it. */
+/** Only the parameterized triggers carry anything; a patch names one part of it. */
 export interface TriggerParamPatch {
   minutes?: number;
   measure?: 'current' | 'total';
+  pauseResets?: boolean;
   days?: number;
+  waitMinutes?: number;
 }
 
 /** Where a new action lands when it belongs to one side of an `if`. */
@@ -88,13 +92,16 @@ export type BuilderAction =
 export type BuilderDispatch = Dispatch<BuilderAction>;
 
 const HELD_FOR_DEFAULTS = { minutes: 30, measure: 'current' } as const;
+const PLAYED_FOR_DEFAULTS = { minutes: 240, pauseResets: true } as const;
 const INACTIVE_FOR_DEFAULTS = { days: 30 } as const;
 
-/** The bounds `heldForParamsSchema` and `inactiveForParamsSchema` enforce, for the steppers
- * that offer them and the message that names them when a typed value lands outside. */
+/** The bounds `heldForParamsSchema`, `playedForParamsSchema`, `inactiveForParamsSchema` and
+ * `mediaAddedParamsSchema` enforce, for the steppers that offer them and the message that
+ * names them when a typed value lands outside. */
 export const TRIGGER_PARAM_BOUNDS = {
   minutes: { min: 1, max: 1440 },
   days: { min: 1, max: 3650 },
+  waitMinutes: { min: 0, max: MEDIA_ADDED_WAIT_MAX_MINUTES },
 } as const;
 
 /** Every node in builder state is stamped, so a row can address the optional id. */
@@ -191,6 +198,9 @@ function newTrigger(triggerType: TriggerType): TriggerNode {
   if (triggerType === 'session.held_for') {
     return { ...node, type: triggerType, params: { ...HELD_FOR_DEFAULTS } };
   }
+  if (triggerType === 'session.played_for') {
+    return { ...node, type: triggerType, params: { ...PLAYED_FOR_DEFAULTS } };
+  }
   if (triggerType === 'account.inactive_for') {
     return { ...node, type: triggerType, params: { ...INACTIVE_FOR_DEFAULTS } };
   }
@@ -238,8 +248,23 @@ function withParams(trigger: TriggerNode, patch: TriggerParamPatch): TriggerNode
       },
     };
   }
+  if (trigger.type === 'session.played_for') {
+    return {
+      ...trigger,
+      params: {
+        minutes: patch.minutes ?? trigger.params.minutes,
+        pauseResets: patch.pauseResets ?? trigger.params.pauseResets,
+      },
+    };
+  }
   if (trigger.type === 'account.inactive_for') {
     return { ...trigger, params: { days: patch.days ?? trigger.params.days } };
+  }
+  if (trigger.type === 'media.added') {
+    return {
+      ...trigger,
+      params: { waitMinutes: patch.waitMinutes ?? mediaAddedWaitMinutes(trigger) },
+    };
   }
   return trigger;
 }

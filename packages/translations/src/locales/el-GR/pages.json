@@ -151,7 +151,16 @@
     "resources": {
       "system": "",
       "perServer": "",
-      "average": ""
+      "programOnly": "",
+      "windowAverage": "",
+      "notReported": "",
+      "tokenRejected": "",
+      "noTraffic": "",
+      "needsPlugin": "",
+      "pluginProblem": "",
+      "lastReading": "",
+      "average": "",
+      "total": ""
     },
     "unknownLocation": "",
     "unknownQuality": "",
@@ -477,7 +486,6 @@
     "overview": {
       "lastUpdated": "Τελευταία ενημέρωση:",
       "totalItems": "Σύνολο Αντικειμένων",
-      "shows": "παραστάσεις",
       "added": "Προστέθηκε",
       "libraryGrowth": "Ανάπτυξη Βιβλιοθήκης",
       "failedToLoad": "Αποτυχία φόρτωσης στατιστικών βιβλιοθήκης",
@@ -523,14 +531,15 @@
         "noMusic": {
           "title": "",
           "description": ""
-        }
+        },
+        "inOther": ""
       },
       "resolution": {
-        "tooltip": "",
-        "empty": "",
         "itemCount_one": "",
         "itemCount_other": ""
-      }
+      },
+      "shareNote": "",
+      "openFullSize": ""
     },
     "storage": {
       "totalStorage": "Συνολικός Χώρος Αποθήκευσης",
@@ -554,7 +563,6 @@
       "duplicatesTitle": "",
       "duplicatesSubtitle": "",
       "growthPreChangeover": "",
-      "loadingDuplicates": "",
       "duplicatesFailed": "",
       "noDuplicatesTitle": "",
       "noDuplicatesDesc": "",
@@ -626,13 +634,15 @@
         "versions": "",
         "label": ""
       },
+      "shrinkPerMonth": "",
       "groupCount_one": "",
       "groupCount_other": "",
       "itemCount_one": "",
-      "itemCount_other": ""
+      "itemCount_other": "",
+      "predictedIn_one": "",
+      "predictedIn_other": ""
     },
     "watch": {
-      "watched": "Παρακολουθήθηκε",
       "totalWatchTime": "Συνολικός Χρόνος Παρακολούθησης",
       "completed": "Ολοκληρώθηκε",
       "peakHour": "Ώρα Κορυφής",
@@ -663,8 +673,8 @@
           "description": ""
         }
       },
-      "percentWatchedValue": "",
-      "avgPerItemValue": "",
+      "playedOfValue": "",
+      "avgPlaysPerItemValue": "",
       "top": {
         "movies": {
           "empty": {
@@ -763,11 +773,7 @@
         "titles_other": ""
       },
       "monthly": {
-        "watchCount": "",
-        "empty": {
-          "title": "",
-          "description": ""
-        }
+        "watchCount": ""
       },
       "growth": {
         "empty": {
@@ -776,28 +782,25 @@
         }
       },
       "hourly": {
-        "watches": "",
-        "empty": {
-          "title": "",
-          "description": ""
-        }
+        "watches": ""
       },
       "completion": {
         "inProgress": "",
-        "notStarted": "",
+        "notPlayedInRange": "",
         "empty": {
-          "title": "",
-          "description": ""
-        },
-        "tooltip_one": "",
-        "tooltip_other": ""
+          "title": ""
+        }
       },
+      "ownScale": "",
       "watchesValue_one": "",
       "watchesValue_other": ""
     }
   },
   "activity": {
     "playsOverTime": "Αναπαραγωγές με την πάροδο του χρόνου",
+    "hoursOverTime": "",
+    "totalHours": "",
+    "perPlay": "",
     "concurrentStreams": "Ταυτόχρονες Ροές",
     "engagementBreakdown": "Ανάλυση Δέσμευσης",
     "howUsersEngage": "Πώς οι χρήστες εμπλέκονται με το περιεχόμενο",
@@ -1277,9 +1280,18 @@
         "current": "",
         "total": ""
       },
+      "playedFor": {
+        "prefix": "",
+        "unit": "",
+        "pauseResets": ""
+      },
       "inactiveFor": {
         "prefix": "",
         "daysLabel": "",
+        "unit": ""
+      },
+      "mediaAdded": {
+        "prefix": "",
         "unit": ""
       },
       "rows": {
@@ -1378,12 +1390,16 @@
         "sessionPaused": "",
         "sessionHeldFor": "",
         "sessionHeldForTotal": "",
+        "sessionPlayedFor": "",
+        "sessionPlayedForReset": "",
         "sessionWatched": "",
         "accountInactiveFor": "",
         "accountNewDevice": "",
         "accountTrustChanged": "",
         "accountMediaDownloaded": "",
         "mediaAdded": "",
+        "mediaAddedNoWait": "",
+        "mediaAddedWait": "",
         "mediaUpgraded": "",
         "serverDown": "",
         "serverUp": "",
@@ -2014,6 +2030,11 @@
         "description": "",
         "keywords": ""
       },
+      "stop-continuous-play": {
+        "name": "",
+        "description": "",
+        "keywords": ""
+      },
       "media-added": {
         "name": "",
         "description": "",
@@ -2144,6 +2165,11 @@
           "synonyms": ""
         },
         "sessionHeldFor": {
+          "label": "",
+          "description": "",
+          "synonyms": ""
+        },
+        "sessionPlayedFor": {
           "label": "",
           "description": "",
           "synonyms": ""
@@ -2425,7 +2451,10 @@
     "interruptionDescription": "Μία ή περισσότερες υπηρεσίες παρασκηνίου δεν είναι διαθέσιμες. Αυτή η σελίδα θα ανανεωθεί αυτόματα όταν αποκατασταθεί η συνδεσιμότητα.",
     "unreachable": "",
     "restoreTitle": "Επαναφορά από αντίγραφο ασφαλείας...",
+    "restoreDuration": "",
     "restoreFailed": "Η επαναφορά απέτυχε",
+    "restoreDataUnchanged": "",
+    "restoreRecovering": "",
     "restorePhase": {
       "validating": "Επικύρωση αντιγράφου ασφαλείας",
       "creating_restore_point": "Δημιουργία σημείου επαναφοράς",
@@ -2469,6 +2498,7 @@
     "lastSeen": "",
     "areaName": "",
     "areaPlaces": "",
+    "onlyServer": "",
     "noneInView": "",
     "showAll": "",
     "streamCount_one": "",
@@ -2484,12 +2514,14 @@
   },
   "devices": {
     "analyzedSessions": "",
+    "analyzedSessionsScope": "",
     "directPlayRate": "Ποσοστό Άμεσης Αναπαραγωγής",
     "videoAndAudio": "Βίντεο + ήχος",
     "uniqueDevices": "Μοναδικές Συσκευές",
     "uniqueCodecs": "Μοναδικοί Κωδικοποιητές",
     "deviceHealth": "Υγεία Συσκευής",
     "deviceHealthDesc": "Άμεσος ρυθμός αναπαραγωγής ανά τύπο συσκευής",
+    "deviceHealthOrder": "",
     "transcodeHotspots": "Σημεία συχνής διακωδικοποίησης",
     "transcodeHotspotsDesc": "Συνδυασμοί που προκαλούν τα περισσότερα transcodes",
     "deviceAndCodec": "Συσκευή + Κωδικοποιητής",
@@ -2498,13 +2530,16 @@
     "noTranscodeHotspots": "Δεν υπάρχουν σημεία συχνής διακωδικοποίησης",
     "compatibilityMatrix": "Πίνακας Συμβατότητας",
     "compatibilityMatrixDesc": "Ποσοστά άμεσης αναπαραγωγής ανά συσκευή και κωδικοποιητή βίντεο. Ταξινόμηση κατά πλήθος συνεδριών.",
+    "compatibilityMatrixServers": "",
     "noDeviceDataPeriod": "Δεν υπάρχουν δεδομένα συσκευής σε αυτήν την περίοδο",
     "legend": "Υπόμνημα:",
     "directPlayHigh": "≥80% Άμεση",
     "directPlayMid": "",
     "directPlayLow": "",
-    "analyzedSessionsTooltip_one": "",
-    "analyzedSessionsTooltip_other": ""
+    "transcodedOf_one": "",
+    "transcodedOf_other": "",
+    "compatibilityMatrixMinimum_one": "",
+    "compatibilityMatrixMinimum_other": ""
   },
   "downloads": {
     "dataDownloaded": "",
@@ -2523,15 +2558,36 @@
   "statsBandwidth": {
     "dataTransferred": "Μεταφέρθηκαν Δεδομένα",
     "avgBitrate": "Μέσος Ρυθμός Bit",
-    "avgBitrateMbps": "Μέσος Ρυθμός Bit (Mbps)",
     "peakBitrate": "Κορυφή: {{value}} Mbps",
     "totalWatchTime": "Συνολικός Χρόνος Παρακολούθησης",
     "uniqueUsers": "Μοναδικοί Χρήστες",
-    "dailyUsage": "Καθημερινή Χρήση Εύρους Ζώνης",
-    "dailyUsageDesc": "Μέσος ρυθμός bit και μέτρηση συνεδρίας με την πάροδο του χρόνου",
+    "dailyUsage": "Χρήση Εύρους Ζώνης",
+    "usageView": "",
+    "usageData": "",
+    "usageAverage": "",
+    "usageByWeek": "",
+    "usageByMonth": "",
+    "sessionsPerDay": "",
+    "sessionsPerWeek": "",
+    "sessionsPerMonth": "",
+    "listPeriod": "",
+    "wholeRange": "",
+    "serverPeak": "",
+    "serverPeaks": "",
+    "chooseServer": "",
     "noData": "Δεν υπάρχουν διαθέσιμα δεδομένα εύρους ζώνης",
     "topPeopleTitle": "",
-    "topPeopleCaption": ""
+    "topPeopleCaption": "",
+    "peakCombined": "",
+    "peakCombinedDesc": "",
+    "hoursByBitrate": "",
+    "streamScope": "",
+    "remoteStreams": "",
+    "allStreams": "",
+    "shareOfStreaming": "",
+    "bandRange": "",
+    "streamsAtPeak_one": "",
+    "streamsAtPeak_other": ""
   },
   "statsUsers": {
     "noActivity": "Καμία δραστηριότητα ακόμα",

@@ -56,7 +56,8 @@
     "connected": "",
     "saving": "",
     "dismissing": "",
-    "acknowledging": ""
+    "acknowledging": "",
+    "unreachable": ""
   },
   "playback": {
     "playing": "",
@@ -92,7 +93,8 @@
   },
   "time": {
     "today": "",
-    "allTime": ""
+    "allTime": "",
+    "ago": ""
   },
   "periods": {
     "last7Days": "",
@@ -113,6 +115,7 @@
     "platform": "",
     "location": "",
     "local": "",
+    "moreInfo": "",
     "ipAddress": "",
     "quality": "",
     "status": "",
@@ -159,6 +162,7 @@
     "playback": "",
     "plays": "",
     "weekOf": "",
+    "soFar": "",
     "viewers": "",
     "watchHours": "",
     "completion": "",
@@ -176,7 +180,9 @@
     "selectRow": "",
     "pageOf": "",
     "pagination": "",
-    "goToPage": ""
+    "goToPage": "",
+    "sortedAscending": "",
+    "sortedDescending": ""
   },
   "filters": {
     "clearAll": "",
@@ -275,6 +281,7 @@
     "noSessionsFound": "",
     "noUserData": "",
     "noPlayData": "",
+    "nothingPlayedInRange": "",
     "noLocationData": ""
   },
   "confirmations": {

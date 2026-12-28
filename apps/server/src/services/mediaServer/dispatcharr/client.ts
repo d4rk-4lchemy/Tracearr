@@ -558,6 +558,15 @@ export class DispatcharrClient implements IMediaServerClient {
   async getLibraryLeavesSince(): Promise<typeof NOT_NEEDED> {
     return NOT_NEEDED;
   }
+  async countLibrary(): Promise<typeof NOT_NEEDED> {
+    return NOT_NEEDED;
+  }
+  async listRatingKeys(): Promise<typeof NOT_NEEDED> {
+    return NOT_NEEDED;
+  }
+  async getItemsByRatingKey(): Promise<typeof NOT_NEEDED> {
+    return NOT_NEEDED;
+  }
   async getLibraryRevision(): Promise<typeof NOT_NEEDED> {
     return NOT_NEEDED;
   }

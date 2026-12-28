@@ -63,7 +63,7 @@
     "item": "",
     "noData": "",
     "system": "Sistema",
-    "waiting": ""
+    "waiting": "A aguardar estatísticas do servidor..."
   },
   "notifications": {
     "testSent": "Teste Enviado",

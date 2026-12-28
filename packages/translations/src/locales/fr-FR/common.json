@@ -56,7 +56,8 @@
     "connected": "Connecté",
     "saving": "Sauvegarde en cours...",
     "dismissing": "Ignorance en cours...",
-    "acknowledging": "Reconnaissance en cours..."
+    "acknowledging": "Reconnaissance en cours...",
+    "unreachable": ""
   },
   "playback": {
     "playing": "Lecture en cours",
@@ -92,7 +93,8 @@
   },
   "time": {
     "today": "Aujourd'hui",
-    "allTime": "Tout le temps"
+    "allTime": "Tout le temps",
+    "ago": ""
   },
   "periods": {
     "last7Days": "7 derniers jours",
@@ -113,6 +115,7 @@
     "platform": "Plateforme",
     "location": "Localisation",
     "local": "Local",
+    "moreInfo": "",
     "ipAddress": "Adresse IP",
     "quality": "Qualité",
     "status": "État",
@@ -159,6 +162,7 @@
     "playback": "Reprise",
     "plays": "Lectures",
     "weekOf": "Semaine du {{date}}",
+    "soFar": "",
     "viewers": "Auditeurs",
     "watchHours": "Heures d'écoute",
     "completion": "Complétion",
@@ -174,9 +178,11 @@
   "table": {
     "selectAllOnPage": "Tout sélectionner sur la page",
     "selectRow": "Sélectionner la ligne",
-    "pageOf": "Page {{page}} sur {{total}}",
+    "pageOf": "Page {{page, number}} sur {{total, number}}",
     "pagination": "Pagination",
-    "goToPage": "Aller à la page {{page}}"
+    "goToPage": "Aller à la page {{page}}",
+    "sortedAscending": "",
+    "sortedDescending": ""
   },
   "filters": {
     "clearAll": "Tout effacer",
@@ -221,8 +227,8 @@
   "count": {
     "user_one": "{{count}} utilisateur",
     "user_other": "{{count}} utilisateurs",
-    "session_one": "{{count}} session",
-    "session_other": "{{count}} sessions",
+    "session_one": "{{count, number}} session",
+    "session_other": "{{count, number}} sessions",
     "download_one": "{{count}} téléchargement",
     "download_other": "{{count}} téléchargements",
     "stream_one": "{{count}} flux",
@@ -275,6 +281,7 @@
     "noSessionsFound": "Aucune session trouvée",
     "noUserData": "Aucune donnée utilisateur disponible",
     "noPlayData": "Aucune donnée de lecture disponible",
+    "nothingPlayedInRange": "",
     "noLocationData": "Aucune donnée d'emplacement disponible"
   },
   "confirmations": {

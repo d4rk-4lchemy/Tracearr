@@ -65,6 +65,7 @@ describe('Activity stats queries', () => {
       'concurrent streams',
       () =>
         queryConcurrentStreams({
+          timezone: 'UTC',
           rangeStart,
           rangeEnd,
           bucketInterval: '1 day',

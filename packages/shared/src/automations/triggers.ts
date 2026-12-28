@@ -120,6 +120,11 @@ export const TRIGGERS = {
     group: 'sessions',
     variables: [...STREAM_VARS, 'minutes'],
   },
+  'session.played_for': {
+    context: 'session',
+    group: 'sessions',
+    variables: [...STREAM_VARS, 'minutes'],
+  },
   'session.watched': { context: 'session', group: 'sessions', variables: STREAM_VARS },
   'account.inactive_for': {
     context: 'account',
@@ -205,6 +210,7 @@ export const TRIGGER_INTRODUCED_IN: Partial<Record<TriggerType, string>> = {
   'newsletter.failed': '2.3.0',
   'account.media_downloaded': '3.0.0',
   'session.watched': '3.1.4',
+  'session.played_for': '3.4.0',
 };
 export const TRIGGER_TYPES = Object.keys(TRIGGERS) as TriggerType[];
 
@@ -214,11 +220,16 @@ export const NOTIFICATION_ONLY_TRIGGERS = [
   'account.trust_changed',
 ] as const satisfies readonly TriggerType[];
 
-type ParamlessTriggerType = Exclude<TriggerType, 'session.held_for' | 'account.inactive_for'>;
+type ParamTriggerType =
+  'session.held_for' | 'session.played_for' | 'account.inactive_for' | 'media.added';
+type ParamlessTriggerType = Exclude<TriggerType, ParamTriggerType>;
 
 const PARAMLESS_TRIGGER_TYPES = TRIGGER_TYPES.filter(
   (type): type is ParamlessTriggerType =>
-    type !== 'session.held_for' && type !== 'account.inactive_for'
+    type !== 'session.held_for' &&
+    type !== 'session.played_for' &&
+    type !== 'account.inactive_for' &&
+    type !== 'media.added'
 );
 
 // z.uuid() rather than schemas.ts's uuidSchema: schemas.ts re-exports this directory's
@@ -229,8 +240,19 @@ export const heldForParamsSchema = z.strictObject({
   minutes: z.number().int().min(1).max(1440),
   measure: z.enum(['current', 'total']),
 });
+export const playedForParamsSchema = z.strictObject({
+  minutes: z.number().int().min(1).max(1440),
+  pauseResets: z.boolean(),
+});
 export const inactiveForParamsSchema = z.strictObject({
   days: z.number().int().min(1).max(3650),
+});
+
+/** How long a show stays quiet before its episodes go out as one message. */
+export const MEDIA_ADDED_WAIT_DEFAULT_MINUTES = 2;
+export const MEDIA_ADDED_WAIT_MAX_MINUTES = 5;
+export const mediaAddedParamsSchema = z.strictObject({
+  waitMinutes: z.number().int().min(0).max(MEDIA_ADDED_WAIT_MAX_MINUTES),
 });
 
 export const triggerNodeSchema = z.discriminatedUnion('type', [
@@ -238,11 +260,27 @@ export const triggerNodeSchema = z.discriminatedUnion('type', [
   z.strictObject({ ...nodeBase, type: z.literal('session.held_for'), params: heldForParamsSchema }),
   z.strictObject({
     ...nodeBase,
+    type: z.literal('session.played_for'),
+    params: playedForParamsSchema,
+  }),
+  z.strictObject({
+    ...nodeBase,
     type: z.literal('account.inactive_for'),
     params: inactiveForParamsSchema,
   }),
+  z.strictObject({
+    ...nodeBase,
+    type: z.literal('media.added'),
+    params: mediaAddedParamsSchema.optional(),
+  }),
 ]);
 export type TriggerNode = z.infer<typeof triggerNodeSchema>;
+
+export function mediaAddedWaitMinutes(node: {
+  params?: z.infer<typeof mediaAddedParamsSchema>;
+}): number {
+  return node.params?.waitMinutes ?? MEDIA_ADDED_WAIT_DEFAULT_MINUTES;
+}
 
 /** The most demanding context every enabled trigger can satisfy; null when nothing is enabled. */
 export function contextOf(triggers: readonly TriggerNode[]): TriggerContext | null {

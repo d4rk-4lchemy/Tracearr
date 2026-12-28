@@ -56,7 +56,8 @@
     "connected": "接続しました",
     "saving": "保存中...",
     "dismissing": "却下中...",
-    "acknowledging": "承認中..."
+    "acknowledging": "承認中...",
+    "unreachable": ""
   },
   "playback": {
     "playing": "再生中",
@@ -92,7 +93,8 @@
   },
   "time": {
     "today": "今日",
-    "allTime": "すべて"
+    "allTime": "すべて",
+    "ago": ""
   },
   "periods": {
     "last7Days": "過去 7 日間",
@@ -113,6 +115,7 @@
     "platform": "プラットフォーム",
     "location": "場所",
     "local": "",
+    "moreInfo": "",
     "ipAddress": "IP アドレス",
     "quality": "品質",
     "status": "ステータス",
@@ -159,6 +162,7 @@
     "playback": "",
     "plays": "",
     "weekOf": "",
+    "soFar": "",
     "viewers": "",
     "watchHours": "",
     "completion": "",
@@ -176,7 +180,9 @@
     "selectRow": "行を選択",
     "pageOf": "",
     "pagination": "",
-    "goToPage": ""
+    "goToPage": "",
+    "sortedAscending": "",
+    "sortedDescending": ""
   },
   "filters": {
     "clearAll": "",
@@ -220,7 +226,7 @@
   },
   "count": {
     "user_other": "{{count}} ユーザー",
-    "session_other": "{{count}} セッション",
+    "session_other": "{{count, number}} セッション",
     "download_other": "",
     "stream_other": "",
     "server_other": "{{count}} サーバー",
@@ -255,6 +261,7 @@
     "noSessionsFound": "セッションが見つかりません",
     "noUserData": "利用可能なユーザーデータがありません",
     "noPlayData": "",
+    "nothingPlayedInRange": "",
     "noLocationData": ""
   },
   "confirmations": {

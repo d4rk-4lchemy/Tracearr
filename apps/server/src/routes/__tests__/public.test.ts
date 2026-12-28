@@ -62,6 +62,7 @@ import { KIDS, kidsSession } from '../../services/notifications/__tests__/fixtur
 import { readCurrentProfiles, serversHaveProfiles } from '../../services/profiles.js';
 import { terminateSession } from '../../services/termination.js';
 import { publicRoutes } from '../public.js';
+import { queryConcurrentStreams, queryPlaysOverTime } from '../stats/queries.js';
 
 /** Completed policy runs: nothing else is a violation. */
 function expectAliasFilter(where: { text: string; params: unknown[] }) {
@@ -366,6 +367,61 @@ describe('GET /api/v1/public/activity', () => {
     expect(Object.keys(body.range).sort()).toEqual(['end', 'start']);
     expect(body.period).toBe('month');
   });
+
+  it('returns plays rows with exactly date, serverId and count', async () => {
+    app = await buildTestApp();
+    const actual =
+      await vi.importActual<typeof import('../stats/queries.js')>('../stats/queries.js');
+    vi.mocked(queryPlaysOverTime).mockImplementationOnce(actual.queryPlaysOverTime);
+    vi.mocked(db.execute).mockResolvedValueOnce({
+      rows: [{ date: '2026-01-02 00:00:00', serverId: randomUUID(), count: 3 }],
+    } as never);
+
+    const response = await app.inject({ method: 'GET', url: '/api/v1/public/activity' });
+
+    expect(response.statusCode).toBe(200);
+    const { plays } = response.json();
+    expect(plays).toHaveLength(1);
+    for (const row of plays) expect(Object.keys(row).sort()).toEqual(['count', 'date', 'serverId']);
+    const { sql: query } = renderSql(vi.mocked(db.execute).mock.calls[0]?.[0] as SQL);
+    expect(query).not.toContain('duration_ms)');
+  });
+
+  it('buckets concurrent rows in its timezone and returns exactly the documented keys', async () => {
+    app = await buildTestApp();
+    vi.mocked(queryConcurrentStreams).mockResolvedValueOnce([
+      {
+        hour: '2026-01-02 05:00:00+00',
+        total: 2,
+        direct: 1,
+        directStream: 0,
+        transcode: 1,
+        audioTranscode: 0,
+      },
+    ]);
+
+    const response = await app.inject({
+      method: 'GET',
+      url: '/api/v1/public/activity?timezone=America/New_York',
+    });
+
+    expect(response.statusCode).toBe(200);
+    expect(queryConcurrentStreams).toHaveBeenCalledWith(
+      expect.objectContaining({ timezone: 'America/New_York' })
+    );
+    const { concurrent } = response.json();
+    expect(concurrent).toHaveLength(1);
+    for (const row of concurrent) {
+      expect(Object.keys(row).sort()).toEqual([
+        'audioTranscode',
+        'date',
+        'direct',
+        'directStream',
+        'total',
+        'transcode',
+      ]);
+    }
+  });
 });
 
 describe('GET /api/v1/public/health', () => {
@@ -438,6 +494,27 @@ describe('GET /api/v1/public/history', () => {
     expect(where.text).not.toContain("<> 'trailer'");
     expect(where.text).toContain('s.media_type =');
     expect(where.params).toContain('trailer');
+  });
+
+  it.each([
+    ['America/New_York', '2026-12-10', '2026-12-10T05:00:00.000Z', '2026-12-11T05:00:00.000Z'],
+    ['America/New_York', '2026-03-08', '2026-03-08T05:00:00.000Z', '2026-03-09T04:00:00.000Z'],
+    ['America/New_York', '2026-11-01', '2026-11-01T04:00:00.000Z', '2026-11-02T05:00:00.000Z'],
+    ['Asia/Tokyo', '2026-12-10', '2026-12-09T15:00:00.000Z', '2026-12-10T15:00:00.000Z'],
+  ])('reads a plain date as that day in %s, %s', async (timezone, day, start, end) => {
+    const where = await countQueryWhere(`?startDate=${day}&endDate=${day}&timezone=${timezone}`);
+    expect(where.params.filter((param) => param instanceof Date)).toEqual([
+      new Date(start),
+      new Date(end),
+    ]);
+    expect(where.text).toMatch(/s\.started_at >= \$\d+ AND s\.started_at < \$\d+/);
+  });
+
+  it('reads a date with a time as the local day it falls in', async () => {
+    const where = await countQueryWhere(
+      '?startDate=2026-12-10T02:00:00Z&timezone=America/New_York'
+    );
+    expect(where.params).toContainEqual(new Date('2026-12-09T05:00:00.000Z'));
   });
 
   it('reads profile_id only when a server keeps profiles', async () => {
